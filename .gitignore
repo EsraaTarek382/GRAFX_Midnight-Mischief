@@ -1,0 +1,33 @@
+# Visual Studio
+.vs/
+Debug/
+Release/
+x64/
+ipch/
+*.sdf
+*.opensdf
+*.suo
+*.user
+*.db
+*.opendb
+*.aps
+*.ncb
+
+# Compiled Object files
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.exe
+*.dll
+*.lib
+*.tlog
+*.lastbuildstate
+*.log
+
+# Keep the necessary DLLs/Libs if they are part of the repo (usually better to ignore, but this repo seems to rely on them being there)
+!glaux.dll
+!glew32.dll
+!glaux.lib
+!glew32.lib
+!glut32.lib

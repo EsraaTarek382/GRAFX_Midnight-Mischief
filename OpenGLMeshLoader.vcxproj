@@ -53,7 +53,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(OutputPath)\..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(OutputPath)\..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -83,13 +83,30 @@
     <None Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="GLTexture.cpp" />
-    <ClCompile Include="Model_3DS.cpp" />
+    <ClCompile Include="src\Camera.cpp" />
+    <ClCompile Include="src\Game.cpp" />
+    <ClCompile Include="src\GLTexture.cpp" />
+    <ClCompile Include="src\Level.cpp" />
+    <ClCompile Include="src\Level1.cpp" />
+    <ClCompile Include="src\Level2.cpp" />
+    <ClCompile Include="src\Model_3DS.cpp" />
     <ClCompile Include="OpenGLMeshLoader.cpp" />
+    <ClCompile Include="src\Player.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="GLTexture.h" />
-    <ClInclude Include="Model_3DS.h" />
+    <ClInclude Include="include\Camera.h" />
+    <ClInclude Include="include\Game.h" />
+    <ClInclude Include="include\glaux.h" />
+    <ClInclude Include="include\glew.h" />
+    <ClInclude Include="include\GLTexture.h" />
+    <ClInclude Include="include\glut.h" />
+    <ClInclude Include="include\Level.h" />
+    <ClInclude Include="include\Level1.h" />
+    <ClInclude Include="include\Level2.h" />
+    <ClInclude Include="include\Model_3DS.h" />
+    <ClInclude Include="include\Player.h" />
+    <ClInclude Include="include\TextureBuilder.h" />
+    <ClInclude Include="include\Utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

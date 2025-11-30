@@ -34,7 +34,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "GLTexture.h"
+#include "../include/GLTexture.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -47,7 +47,7 @@
 
 GLTexture::GLTexture()
 {
-
+    texture[0] = 0;
 }
 
 GLTexture::~GLTexture()

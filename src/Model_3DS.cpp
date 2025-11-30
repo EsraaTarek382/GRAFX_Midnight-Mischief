@@ -78,7 +78,7 @@
 #pragma warn( You need to uncomment this if you are using MFC )
 //#include "stdafx.h"
 #include <string>
-#include "Model_3DS.h"
+#include "../include/Model_3DS.h"
 
 #include <math.h>			// Header file for the math library
 #include <gl\gl.h>			// Header file for the OpenGL32 library
@@ -210,6 +210,11 @@ void Model_3DS::Load(char *name)
 
 	// Load the file
 	bin3ds = fopen(name,"rb");
+
+    if (bin3ds == NULL) {
+        printf("ERROR: Could not open model file: %s\n", name);
+        return;
+    }
 
 	// Make sure we are at the beginningzzzz
 	fseek(bin3ds, 0, SEEK_SET);
@@ -356,6 +361,10 @@ void Model_3DS::Draw()
 				}
 			}
 		}
+
+        glDisableClientState(GL_VERTEX_ARRAY);
+        glDisableClientState(GL_NORMAL_ARRAY);
+        glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 
 	glPopMatrix();
 	}

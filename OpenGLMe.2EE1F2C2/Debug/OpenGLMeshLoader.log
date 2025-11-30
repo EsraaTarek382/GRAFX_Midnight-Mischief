@@ -1,5 +1,20 @@
-﻿  OpenGLMeshLoader.cpp
-C:\Users\omar tarek\Downloads\GUC_312_61_37825_2023-11-06T13_59_16\TextureBuilder.h(27,52): warning C4244: 'argument': conversion from 'int' to 'GLfloat', possible loss of data
-C:\Users\omar tarek\Downloads\GUC_312_61_37825_2023-11-06T13_59_16\TextureBuilder.h(28,52): warning C4244: 'argument': conversion from 'int' to 'GLfloat', possible loss of data
-GLTexture.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
-  OpenGLMeshLoader.vcxproj -> C:\Users\omar tarek\Downloads\GUC_312_61_37825_2023-11-06T13_59_16\Debug\OpenGLMeshLoader19.exe
+﻿  Game.cpp
+  Level2.cpp
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(23,77): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(23,72): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(23,67): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(24,79): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(24,74): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(24,69): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(25,79): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(25,74): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(25,69): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(26,81): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(26,76): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(26,71): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(27,78): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(27,73): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(27,68): warning C4305: 'argument': truncation from 'double' to 'float'
+  Generating Code...
+Camera.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
+  OpenGLMeshLoader.vcxproj -> C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\Debug\OpenGLMeshLoader19.exe

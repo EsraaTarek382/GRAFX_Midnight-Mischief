@@ -1,0 +1,30 @@
+#pragma once
+#include "Player.h"
+#include "Camera.h"
+#include "Level.h"
+
+class Game {
+public:
+    Player player;
+    Camera camera;
+    Level* currentLevel;
+    GLTexture robotTex; // Added texture for robot
+    int score;
+    float timeLeft;
+    int width, height;
+    float lightAngle; // For light animation
+    bool level1Complete;
+    bool gameOver;
+
+    Game();
+    void init();
+    void render();
+    void update();
+    void handleInput(unsigned char key, int x, int y);
+    void handleSpecialInput(int key, int x, int y);
+    void reshape(int w, int h);
+    void checkCollisions();
+    void renderScore();
+    void renderTimer();
+    void switchLevel();
+};
