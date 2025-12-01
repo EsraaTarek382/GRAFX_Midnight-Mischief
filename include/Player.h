@@ -7,6 +7,7 @@ public:
     Vector3 position;
     float rotation; // Y-axis rotation in degrees
     Model_3DS model;
+    GLTexture playerTex;
     
     Player();
     void loadModel(char* path);
