@@ -3,7 +3,7 @@
 
 void Level1::load() {
     // Load Textures
-    groundTex.Load("assets/textures/floor_living.bmp");
+    groundTex.Load("assets/textures/bedroom_floor.bmp");
     wallTex.Load("assets/textures/wall_living.bmp");
 
     // Load Models

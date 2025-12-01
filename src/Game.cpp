@@ -11,9 +11,9 @@
 
 Game::Game() {
     score = 0;
-    currentLevel = new Level1(); // Start with Level 1
+    currentLevel = new Level2(); // Start with Level 2
     lightAngle = 0.0f;
-    level1Complete = false;
+    level1Complete = true; // Mark level 1 as complete since we're starting on level 2
     timeLeft = 100000.0f; // 60 seconds for level 1
     gameOver = false;
 }

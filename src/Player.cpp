@@ -11,6 +11,7 @@ Player::Player() {
 
 void Player::loadModel(char* path) {
     model.Load(path);
+    playerTex.Load("assets/textures/player.bmp");
 }
 
 void Player::setMaterialTexture(int objectIndex, GLTexture& texture) {
@@ -26,18 +27,131 @@ void Player::draw() {
     glTranslatef(position.x, position.y, position.z);
     glRotatef(rotation, 0, 1, 0);
     
-    if (model.numObjects > 0) {
-        // Scale down the player to be a small toy robot
-        glScalef(0.2f, 0.2f, 0.2f);
-        model.Draw();
-    } else {
-        // Fallback if model not loaded
-        glPushMatrix();
-        glScalef(1.0f, 2.0f, 1.0f);
-        glColor3f(0.0f, 1.0f, 0.0f); // Green Player
-        glutSolidCube(1.0);
-        glPopMatrix();
-    }
+    // Enable textures
+    glEnable(GL_TEXTURE_2D);
+    playerTex.Use();
+    
+    // Auto texture coords for primitives
+    glEnable(GL_TEXTURE_GEN_S);
+    glEnable(GL_TEXTURE_GEN_T);
+    glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+    glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+
+    // --- Robot Torso ---
+    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
+    glPushMatrix();
+    glTranslatef(0.0f, 0.8f, 0.0f);
+    glScalef(0.8f, 1.0f, 0.5f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // Chest Detail (White Panel)
+    glColor3f(0.9f, 0.9f, 0.9f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.8f, 0.26f); // Slightly in front of torso
+    glScalef(0.6f, 0.6f, 0.05f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // --- Robot Head ---
+    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
+    glPushMatrix();
+    glTranslatef(0.0f, 1.65f, 0.0f); // On top of torso
+    glScalef(0.6f, 0.6f, 0.5f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // Eyes (Yellow)
+    glColor3f(1.0f, 1.0f, 0.0f);
+    // Left Eye
+    glPushMatrix();
+    glTranslatef(-0.15f, 1.7f, 0.26f);
+    glutSolidSphere(0.1, 10, 10);
+    glPopMatrix();
+    // Right Eye
+    glPushMatrix();
+    glTranslatef(0.15f, 1.7f, 0.26f);
+    glutSolidSphere(0.1, 10, 10);
+    glPopMatrix();
+
+    // Ears (Red)
+    glColor3f(0.8f, 0.1f, 0.1f);
+    // Left Ear
+    glPushMatrix();
+    glTranslatef(-0.35f, 1.65f, 0.0f);
+    glScalef(0.1f, 0.3f, 0.3f);
+    glutSolidSphere(1.0, 10, 10);
+    glPopMatrix();
+    // Right Ear
+    glPushMatrix();
+    glTranslatef(0.35f, 1.65f, 0.0f);
+    glScalef(0.1f, 0.3f, 0.3f);
+    glutSolidSphere(1.0, 10, 10);
+    glPopMatrix();
+
+    // Antenna (Red Tip)
+    glColor3f(0.7f, 0.7f, 0.7f); // Grey stick
+    glPushMatrix();
+    glTranslatef(0.0f, 2.0f, 0.0f);
+    glScalef(0.05f, 0.3f, 0.05f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    glColor3f(0.8f, 0.1f, 0.1f); // Red Tip
+    glPushMatrix();
+    glTranslatef(0.0f, 2.2f, 0.0f);
+    glutSolidSphere(0.1, 10, 10);
+    glPopMatrix();
+
+    // --- Arms ---
+    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
+    // Left Arm
+    glPushMatrix();
+    glTranslatef(-0.55f, 1.0f, 0.0f);
+    glScalef(0.25f, 0.8f, 0.25f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    // Right Arm
+    glPushMatrix();
+    glTranslatef(0.55f, 1.0f, 0.0f);
+    glScalef(0.25f, 0.8f, 0.25f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // --- Legs ---
+    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
+    // Left Leg
+    glPushMatrix();
+    glTranslatef(-0.25f, 0.0f, 0.0f); // Lower down
+    glScalef(0.25f, 0.8f, 0.3f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    // Right Leg
+    glPushMatrix();
+    glTranslatef(0.25f, 0.0f, 0.0f);
+    glScalef(0.25f, 0.8f, 0.3f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // --- Feet (Red Boots) ---
+    glColor3f(0.8f, 0.1f, 0.1f);
+    // Left Foot
+    glPushMatrix();
+    glTranslatef(-0.25f, -0.4f, 0.1f);
+    glScalef(0.3f, 0.2f, 0.5f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    // Right Foot
+    glPushMatrix();
+    glTranslatef(0.25f, -0.4f, 0.1f);
+    glScalef(0.3f, 0.2f, 0.5f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    // Disable texture gen
+    glDisable(GL_TEXTURE_GEN_S);
+    glDisable(GL_TEXTURE_GEN_T);
+
+    glColor3f(1.0f, 1.0f, 1.0f); // Reset color
 
     glPopMatrix();
 }

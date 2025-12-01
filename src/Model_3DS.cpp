@@ -771,15 +771,24 @@ void Model_3DS::MapNameChunkProcessor(long length, long findex, int matindex)
 	// Load the name and indicate that the material has a texture
 	char fullname[80];
 	sprintf(fullname, "%s%s", path, n.c_str());
-	Materials[matindex].tex.Load(fullname);
-	Materials[matindex].textured = true;
+	
+	// **CHANGED: Check if file exists before loading**
+	FILE* testFile = fopen(fullname, "rb");
+	if (testFile != NULL) {
+		fclose(testFile);
+		Materials[matindex].tex.Load(fullname);
+		Materials[matindex].textured = true;
+	} else {
+		// Texture not found - print warning but continue
+		printf("Warning: Texture not found: %s\n", fullname);
+		Materials[matindex].textured = false;
+	}
 
 	// move the file pointer back to where we got it so
 	// that the ProcessChunk() which we interrupted will read
 	// from the right place
 	fseek(bin3ds, findex, SEEK_SET);
 }
-
 void Model_3DS::ObjectChunkProcessor(long length, long findex, int objindex)
 {
 	ChunkHeader h;
