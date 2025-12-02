@@ -11,9 +11,8 @@
 
 Game::Game() {
     score = 0;
-    currentLevel = new Level2(); // Start with Level 2
+    currentLevel = new Level1(); // Start with Level 2
     lightAngle = 0.0f;
-    level1Complete = true; // Mark level 1 as complete since we're starting on level 2
     timeLeft = 100000.0f; // 60 seconds for level 1
     gameOver = false;
 }
@@ -47,6 +46,74 @@ void Game::init() {
 
     // Init camera
     camera.setMode(THIRD_PERSON);
+
+    // Start Background Music (Looping)
+    // Using mciSendString allows BGM to play alongside PlaySound effects
+    
+    // 1. Close any previous instance
+    mciSendStringA("close bgm", NULL, 0, NULL);
+
+    // 2. Find the absolute path to the sound file
+    char pathBuffer[MAX_PATH];
+    const char* relPath = "assets/sounds/background.wav";
+    
+    // Check if file exists at relative path
+    if (GetFileAttributesA(relPath) == INVALID_FILE_ATTRIBUTES) {
+        std::cout << "[ERROR] background.wav NOT FOUND at: " << relPath << std::endl;
+        // Try parent directory (common in VS Debug builds)
+        relPath = "../assets/sounds/background.wav";
+        if (GetFileAttributesA(relPath) == INVALID_FILE_ATTRIBUTES) {
+             std::cout << "[ERROR] background.wav NOT FOUND at: " << relPath << std::endl;
+        } else {
+             std::cout << "[INFO] Found background.wav at: " << relPath << std::endl;
+        }
+    } else {
+        std::cout << "[INFO] Found background.wav at: " << relPath << std::endl;
+    }
+
+    // Get absolute path to be safe
+    if (GetFullPathNameA(relPath, MAX_PATH, pathBuffer, NULL) == 0) {
+        std::cout << "[ERROR] Failed to resolve full path." << std::endl;
+    } else {
+        std::cout << "[INFO] Absolute Path: " << pathBuffer << std::endl;
+    }
+
+    // 3. Open the file
+    std::string openCmd = "open \"" + std::string(pathBuffer) + "\" type waveaudio alias bgm";
+    MCIERROR err = mciSendStringA(openCmd.c_str(), NULL, 0, NULL);
+    
+    if (err) {
+        char errBuf[128];
+        mciGetErrorStringA(err, errBuf, 128);
+        std::cout << "[MCI ERROR] Open Failed: " << err << " - " << errBuf << std::endl;
+        std::cout << "[INFO] Falling back to PlaySound..." << std::endl;
+        PlaySoundA(pathBuffer, NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+    } else {
+        // 4. Play the file
+        // Try 'from 0 repeat' which is sometimes more reliable
+        err = mciSendStringA("play bgm from 0 repeat", NULL, 0, NULL);
+        if (err) {
+            char errBuf[128];
+            mciGetErrorStringA(err, errBuf, 128);
+            std::cout << "[MCI ERROR] Play 'repeat' Failed: " << errBuf << std::endl;
+            
+            // Try without repeat
+            std::cout << "[INFO] Trying to play without loop..." << std::endl;
+            err = mciSendStringA("play bgm from 0", NULL, 0, NULL);
+            if (err) {
+                 mciGetErrorStringA(err, errBuf, 128);
+                 std::cout << "[MCI ERROR] Play 'once' Failed: " << errBuf << std::endl;
+                 
+                 // Final Fallback
+                 std::cout << "[INFO] Falling back to PlaySound..." << std::endl;
+                 PlaySoundA(pathBuffer, NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+            } else {
+                 std::cout << "[MCI INFO] Background music started (no loop)." << std::endl;
+            }
+        } else {
+            std::cout << "[MCI INFO] Background music started successfully." << std::endl;
+        }
+    }
 }
 
 void Game::render() {
@@ -105,6 +172,12 @@ void Game::update() {
     // Update Timer
     timeLeft -= 0.016f; // Approx 60 FPS
     if (timeLeft <= 0) {
+        if (!gameOver) {
+            // Play Lose Sound once
+            PlaySound(TEXT("assets/sounds/lose.wav"), NULL, SND_FILENAME | SND_ASYNC);
+            // Stop Background Music
+            mciSendString(TEXT("stop bgm"), NULL, 0, NULL);
+        }
         timeLeft = 0;
         gameOver = true;
         std::cout << "TIME UP! GAME OVER" << std::endl;
@@ -136,9 +209,9 @@ void Game::checkCollisions() {
                 std::cout << "Collected! Score: " << score << std::endl;
                 PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
             } else if (obj.isTarget) {
-                // Win Level
+                // Win Level / Switch Level
                 std::cout << "Target Reached!" << std::endl;
-                PlaySound(TEXT("assets/sounds/win.wav"), NULL, SND_FILENAME | SND_ASYNC);
+                // Sound is handled in switchLevel to distinguish between level up and game win
                 switchLevel();
             } else {
                 // Obstacle Collision - Push back
@@ -157,6 +230,9 @@ void Game::checkCollisions() {
 
 void Game::switchLevel() {
     if (!level1Complete) {
+        // Level Up Sound
+        PlaySound(TEXT("assets/sounds/levelup.wav"), NULL, SND_FILENAME | SND_ASYNC);
+        
         level1Complete = true;
         delete currentLevel;
         currentLevel = new Level2();
@@ -165,6 +241,12 @@ void Game::switchLevel() {
         timeLeft = 100000.0f; // 60 seconds for level 1
     } else {
         std::cout << "Game Over! You Win!" << std::endl;
+        
+        // Game Win Sound
+        PlaySound(TEXT("assets/sounds/win.wav"), NULL, SND_FILENAME | SND_ASYNC);
+        // Stop Background Music
+        mciSendString(TEXT("stop bgm"), NULL, 0, NULL);
+        
         gameOver = true;
         // exit(0); // Don't exit immediately, let them see the score
     }

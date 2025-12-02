@@ -62,6 +62,18 @@ Place the files exactly in these paths:
 
 ### 4. Sounds (`.wav`)
 
+- `assets/sounds/background.wav`
 - `assets/sounds/collect.wav`
 - `assets/sounds/win.wav`
+- `assets/sounds/lose.wav`
 - `assets/sounds/bump.wav`
+- `assets/sounds/levelup.wav`
+
+## Common Errors
+
+### "Unknown DIB Error" or "Unknown DIP"
+
+This error occurs when the game tries to load a `.bmp` texture that is not in a standard format.
+
+- **Cause**: The BMP file might be 32-bit, compressed, or have a modern header that the legacy `glaux` loader doesn't understand.
+- **Fix**: Open the BMP file in Microsoft Paint and save it as **24-bit Bitmap (.bmp)**. This usually fixes the header compatibility.
