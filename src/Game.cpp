@@ -86,32 +86,17 @@ void Game::init() {
         char errBuf[128];
         mciGetErrorStringA(err, errBuf, 128);
         std::cout << "[MCI ERROR] Open Failed: " << err << " - " << errBuf << std::endl;
-        std::cout << "[INFO] Falling back to PlaySound..." << std::endl;
-        PlaySoundA(pathBuffer, NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
     } else {
         // 4. Play the file
-        // Try 'from 0 repeat' which is sometimes more reliable
-        err = mciSendStringA("play bgm from 0 repeat", NULL, 0, NULL);
+        // We play without 'repeat' because some drivers fail with it.
+        // The loop is handled manually in Game::update()
+        err = mciSendStringA("play bgm from 0", NULL, 0, NULL);
         if (err) {
             char errBuf[128];
             mciGetErrorStringA(err, errBuf, 128);
-            std::cout << "[MCI ERROR] Play 'repeat' Failed: " << errBuf << std::endl;
-            
-            // Try without repeat
-            std::cout << "[INFO] Trying to play without loop..." << std::endl;
-            err = mciSendStringA("play bgm from 0", NULL, 0, NULL);
-            if (err) {
-                 mciGetErrorStringA(err, errBuf, 128);
-                 std::cout << "[MCI ERROR] Play 'once' Failed: " << errBuf << std::endl;
-                 
-                 // Final Fallback
-                 std::cout << "[INFO] Falling back to PlaySound..." << std::endl;
-                 PlaySoundA(pathBuffer, NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
-            } else {
-                 std::cout << "[MCI INFO] Background music started (no loop)." << std::endl;
-            }
+            std::cout << "[MCI ERROR] Play Failed: " << errBuf << std::endl;
         } else {
-            std::cout << "[MCI INFO] Background music started successfully." << std::endl;
+            std::cout << "[MCI INFO] Background music started." << std::endl;
         }
     }
 }
@@ -159,6 +144,14 @@ void Game::render() {
 
 void Game::update() {
     if (gameOver) return;
+
+    // Manual Loop for Background Music
+    // Since 'repeat' command failed, we check status and restart if stopped
+    char status[128];
+    mciSendStringA("status bgm mode", status, 128, NULL);
+    if (strcmp(status, "stopped") == 0) {
+        mciSendStringA("play bgm from 0", NULL, 0, NULL);
+    }
 
     // Game loop logic
     if (currentLevel) {
