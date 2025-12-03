@@ -8,6 +8,7 @@ Camera::Camera() {
     at = Vector3(0, 0, 0);
     up = Vector3(0, 1, 0);
     mode = THIRD_PERSON;
+    pitch = 0.0f;
 }
 
 void Camera::look() {
@@ -20,6 +21,7 @@ void Camera::setMode(CameraMode newMode) {
 
 void Camera::update(Vector3 playerPos, float playerRot) {
     float rad = playerRot * PI / 180.0;
+    float pitchRad = pitch * PI / 180.0;
 
     if (mode == FIRST_PERSON) {
         // Eye is at player position (plus some height)
@@ -27,14 +29,16 @@ void Camera::update(Vector3 playerPos, float playerRot) {
         eye.y = playerPos.y + 2.0f; // Eye height
         eye.z = playerPos.z;
 
-        // Looking forward
-        at.x = eye.x + sin(rad);
-        at.y = eye.y;
-        at.z = eye.z + cos(rad);
+        // Looking forward with pitch
+        at.x = eye.x + cos(pitchRad) * sin(rad);
+        at.y = eye.y + sin(pitchRad);
+        at.z = eye.z + cos(pitchRad) * cos(rad);
     } else {
         // Third person: Behind and above
-        float dist = 10.0f;
-        float height = 5.0f;
+        // Adjust height and distance based on pitch
+        float dist = 10.0f * cos(pitchRad);
+        if (dist < 1.0f) dist = 1.0f; // Prevent flipping
+        float height = 5.0f + sin(pitchRad) * 10.0f;
 
         eye.x = playerPos.x - dist * sin(rad);
         eye.y = playerPos.y + height;

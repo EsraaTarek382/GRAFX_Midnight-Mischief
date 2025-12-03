@@ -346,6 +346,32 @@ void Game::handleInput(unsigned char key, int x, int y) {
     }
 }
 
+void Game::handleMouseMove(int x, int y) {
+    // Calculate delta from center
+    int centerX = width / 2;
+    int centerY = height / 2;
+    
+    int dx = x - centerX;
+    int dy = y - centerY;
+    
+    if (dx == 0 && dy == 0) return;
+    
+    float sensitivity = 0.2f;
+    
+    // Update Player Rotation (Yaw)
+    player.rotation += dx * sensitivity; 
+    
+    // Update Camera Pitch
+    camera.pitch -= dy * sensitivity;
+    
+    // Clamp pitch
+    if (camera.pitch > 89.0f) camera.pitch = 89.0f;
+    if (camera.pitch < -89.0f) camera.pitch = -89.0f;
+    
+    // Warp pointer back to center
+    glutWarpPointer(centerX, centerY);
+}
+
 void Game::handleSpecialInput(int key, int x, int y) {
     // Handle arrow keys if needed
 }

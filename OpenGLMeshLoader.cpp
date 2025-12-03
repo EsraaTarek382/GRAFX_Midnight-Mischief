@@ -18,6 +18,10 @@ void Special(int key, int x, int y) {
     glutPostRedisplay();
 }
 
+void MouseMotion(int x, int y) {
+    game.handleMouseMove(x, y);
+}
+
 void Reshape(int w, int h) {
     game.reshape(w, h);
 }
@@ -38,6 +42,7 @@ int main(int argc, char** argv) {
     glutDisplayFunc(Display);
     glutKeyboardFunc(Keyboard);
     glutSpecialFunc(Special);
+    glutPassiveMotionFunc(MouseMotion);
     glutReshapeFunc(Reshape);
     glutIdleFunc(Idle);
 

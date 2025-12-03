@@ -13,6 +13,7 @@ public:
     Vector3 at;
     Vector3 up;
     CameraMode mode;
+    float pitch;
 
     Camera();
     void look();

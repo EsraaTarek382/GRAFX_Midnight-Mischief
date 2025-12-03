@@ -22,6 +22,7 @@ public:
     void render();
     void update();
     void handleInput(unsigned char key, int x, int y);
+    void handleMouseMove(int x, int y);
     void handleSpecialInput(int key, int x, int y);
     void reshape(int w, int h);
     void checkCollisions();
