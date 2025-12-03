@@ -16,6 +16,10 @@ public:
     bool level1Complete;
     bool gameOver;
     bool hasKey; // Track if player has the key
+    
+    // Mouse control variables
+    int lastMouseX, lastMouseY;
+    bool firstMouse;
 
     Game();
     void init();

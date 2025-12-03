@@ -17,6 +17,9 @@ Game::Game() {
     gameOver = false;
     hasKey = false;
 	level1Complete = true;
+    firstMouse = true;
+    lastMouseX = 0;
+    lastMouseY = 0;
 }
 
 void Game::init() {
@@ -347,14 +350,18 @@ void Game::handleInput(unsigned char key, int x, int y) {
 }
 
 void Game::handleMouseMove(int x, int y) {
-    // Calculate delta from center
-    int centerX = width / 2;
-    int centerY = height / 2;
-    
-    int dx = x - centerX;
-    int dy = y - centerY;
-    
-    if (dx == 0 && dy == 0) return;
+    if (firstMouse) {
+        lastMouseX = x;
+        lastMouseY = y;
+        firstMouse = false;
+        return;
+    }
+
+    int dx = x - lastMouseX;
+    int dy = y - lastMouseY;
+
+    lastMouseX = x;
+    lastMouseY = y;
     
     float sensitivity = 0.2f;
     
@@ -367,9 +374,6 @@ void Game::handleMouseMove(int x, int y) {
     // Clamp pitch
     if (camera.pitch > 89.0f) camera.pitch = 89.0f;
     if (camera.pitch < -89.0f) camera.pitch = -89.0f;
-    
-    // Warp pointer back to center
-    glutWarpPointer(centerX, centerY);
 }
 
 void Game::handleSpecialInput(int key, int x, int y) {
