@@ -15,6 +15,7 @@ public:
     float lightAngle; // For light animation
     bool level1Complete;
     bool gameOver;
+    bool hasKey; // Track if player has the key
 
     Game();
     void init();

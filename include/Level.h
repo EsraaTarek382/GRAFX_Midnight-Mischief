@@ -23,6 +23,7 @@ public:
     std::vector<GameObject> objects;
     GLTexture groundTex;
     GLTexture wallTex;
+    bool isDoorOpen; // Track if door is open
     
     virtual void load() = 0;
     virtual void draw();

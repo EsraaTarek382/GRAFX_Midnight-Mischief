@@ -5,6 +5,7 @@ void Level::loadModel(std::string key, char* path) {
     Model_3DS* m = new Model_3DS();
     m->Load(path);
     models[key] = m;
+    isDoorOpen = false; // Default closed
 }
 
 void Level::addObject(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, float radius) {

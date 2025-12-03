@@ -5,13 +5,24 @@
 #define PI 3.14159265
 
 Player::Player() {
-    position = Vector3(0, 0, 0);
+    position = Vector3(10, 0, 0);
     rotation = 0;
+    hasKey = false;
 }
 
 void Player::loadModel(char* path) {
     model.Load(path);
     playerTex.Load("assets/textures/player.bmp");
+    
+    // Load Key Model and Texture
+    keyModel.Load("assets/models/living_room/key.3ds");
+    keyTex.Load("assets/textures/golden.bmp");
+    
+    // Apply texture to key
+    for (int i = 0; i < keyModel.numMaterials; i++) {
+        keyModel.Materials[i].tex = keyTex;
+        keyModel.Materials[i].textured = true;
+    }
 }
 
 void Player::setMaterialTexture(int objectIndex, GLTexture& texture) {
@@ -116,6 +127,23 @@ void Player::draw() {
     glScalef(0.25f, 0.8f, 0.25f);
     glutSolidCube(1.0);
     glPopMatrix();
+
+    // --- Key (If Collected) ---
+    if (hasKey) {
+        glPushMatrix();
+        // Position relative to Right Arm/Hand
+        // Arm is at x=0.55, y=1.0. Hand is roughly at y=0.6 (bottom of arm)
+        glTranslatef(0.6f, 0.8f, 0.4f); // Slightly forward and to the side
+        glRotatef(90, 0, 1, 0); // Rotate to face forward
+        glRotatef(45, 0, 0, 1); // Tilt slightly
+        glScalef(0.3f, 0.3f, 0.3f); // Scale down key
+        
+        // Draw Key Model
+        glColor3f(1.0f, 1.0f, 1.0f); // Reset color for texture
+        keyModel.Draw();
+        
+        glPopMatrix();
+    }
 
     // --- Legs ---
     glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue

@@ -11,10 +11,12 @@
 
 Game::Game() {
     score = 0;
-    currentLevel = new Level1(); // Start with Level 2
+    currentLevel = new Level2(); // Start with Level 2
     lightAngle = 0.0f;
     timeLeft = 100000.0f; // 60 seconds for level 1
     gameOver = false;
+    hasKey = false;
+	level1Complete = true;
 }
 
 void Game::init() {
@@ -32,14 +34,6 @@ void Game::init() {
     // Load assets
     player.loadModel("assets/models/robot/robot.3ds");
     
-    // Manually load and assign texture to ensure it appears
-    robotTex.Load("assets/textures/robot_tex.bmp");
-    
-    // Apply texture to all objects in the player model
-    for (int i = 0; i < player.model.numObjects; i++) {
-        player.setMaterialTexture(i, robotTex);
-    }
-
     if (currentLevel) {
         currentLevel->load();
     }
@@ -195,6 +189,30 @@ void Game::checkCollisions() {
         float dist = sqrt(dx*dx + dz*dz);
 
         if (dist < (1.0f + obj.radius)) { // Player radius approx 1.0
+            // Special Logic for Key
+            if (obj.modelKey == "key") {
+                obj.isActive = false;
+                hasKey = true;
+                player.hasKey = true; // Update player visual state
+                if (currentLevel) currentLevel->isDoorOpen = true; // Notify level
+                score += 50;
+                std::cout << "Key Collected! Go to the door!" << std::endl;
+                PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
+                continue;
+            }
+
+            // Special Logic for Door Mat
+            if (obj.modelKey == "door_mat") {
+                if (hasKey) {
+                    std::cout << "Door Unlocked!" << std::endl;
+                    switchLevel();
+                } else {
+                    // Optional: Print "Locked" message (throttle this to avoid spam)
+                    // std::cout << "Door Locked! Find the key." << std::endl;
+                }
+                continue;
+            }
+
             if (obj.isCollectible) {
                 // Collect
                 obj.isActive = false;
@@ -202,7 +220,7 @@ void Game::checkCollisions() {
                 std::cout << "Collected! Score: " << score << std::endl;
                 PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
             } else if (obj.isTarget) {
-                // Win Level / Switch Level
+                // Win Level / Switch Level (Legacy target logic, kept for Level 2)
                 std::cout << "Target Reached!" << std::endl;
                 // Sound is handled in switchLevel to distinguish between level up and game win
                 switchLevel();
@@ -230,8 +248,11 @@ void Game::switchLevel() {
         delete currentLevel;
         currentLevel = new Level2();
         currentLevel->load();
-        player.position = Vector3(0, 0, 0); // Reset player
-        timeLeft = 100000.0f; // 60 seconds for level 1
+        player.position = Vector3(0, 0, 20); // Spawn on the other side of the door (assuming door is at -20 in L1, so +20 in L2)
+        player.rotation = 180.0f; // Face the room
+        timeLeft = 100000.0f; // Reset timer
+        hasKey = false; // Reset key for next level logic
+        player.hasKey = false; // Remove key from hand
     } else {
         std::cout << "Game Over! You Win!" << std::endl;
         

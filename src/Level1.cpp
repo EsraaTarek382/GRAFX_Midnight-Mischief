@@ -27,13 +27,15 @@ void Level1::load() {
         Model_3DS* table = models["table"];
         GLTexture tex_wood, tex_reflection;
         tex_wood.Load("assets/textures/wood.bmp"); 
+        tex_reflection.Load("assets/textures/Reflexion.bmp");
 
         for (int i = 0; i < table->numMaterials; i++) {
             std::string matName = table->Materials[i].name;
+            // Check for both "Reflexion" and the potential mangled name from the warning
             if (matName.find("Wood_Tabl") != std::string::npos) {
                 table->Materials[i].tex = tex_wood;
                 table->Materials[i].textured = true;
-            } else if (matName.find("Reflexion") != std::string::npos) {
+            } else if (matName.find("Reflexion") != std::string::npos || matName.find("Reflexionbmp") != std::string::npos) {
                 table->Materials[i].tex = tex_reflection;
                 table->Materials[i].textured = true;
             }
@@ -71,8 +73,8 @@ void Level1::load() {
         GLTexture tex_battery_body, tex_battery_detail;
 
         // Load textures
-        tex_battery_body.Load("assets/textures/player.bmp"); // Replace with the correct texture file
-        tex_battery_detail.Load("assets/textures/golden.bmp"); // Replace with the correct texture file
+        tex_battery_body.Load("assets/textures/battery_body.bmp"); // Replace with the correct texture file
+        tex_battery_detail.Load("assets/textures/battery_detail.bmp"); // Replace with the correct texture file
 
         for (int i = 0; i < battery->numMaterials; i++) {
             std::string matName = battery->Materials[i].name;
@@ -90,6 +92,54 @@ void Level1::load() {
     }
 
     loadModel("key", "assets/models/living_room/key.3ds");
+    
+    // Apply golden texture to the key
+    if (models.find("key") != models.end()) {
+        Model_3DS* key = models["key"];
+        GLTexture tex_gold;
+        tex_gold.Load("assets/textures/golden.bmp");
+        for (int i = 0; i < key->numMaterials; i++) {
+            key->Materials[i].tex = tex_gold;
+            key->Materials[i].textured = true;
+        }
+    }
+
+    // Load Door Texture
+    doorTex.Load("assets/textures/door.bmp");
+    doorMatTex.Load("assets/textures/doorMat.bmp");
+    carpetTex.Load("assets/textures/carpet.bmp");
+
+    // Load new models for Carpet and DoorMat
+    loadModel("carpet", "assets/models/living_room/carpet.3ds");
+    loadModel("doorMat", "assets/models/living_room/carpet.3ds"); // Use carpet model for doorMat
+    loadModel("door", "assets/models/living_room/Inside door.3ds");
+
+    // Apply texture to carpet model
+    if (models.find("carpet") != models.end()) {
+        Model_3DS* carpet = models["carpet"];
+        for (int i = 0; i < carpet->numMaterials; i++) {
+            carpet->Materials[i].tex = carpetTex;
+            carpet->Materials[i].textured = true;
+        }
+    }
+
+    // Apply texture to doorMat model
+    if (models.find("doorMat") != models.end()) {
+        Model_3DS* mat = models["doorMat"];
+        for (int i = 0; i < mat->numMaterials; i++) {
+            mat->Materials[i].tex = doorMatTex;
+            mat->Materials[i].textured = true;
+        }
+    }
+
+    // Apply texture to door model
+    if (models.find("door") != models.end()) {
+        Model_3DS* door = models["door"];
+        for (int i = 0; i < door->numMaterials; i++) {
+            door->Materials[i].tex = doorTex;
+            door->Materials[i].textured = true;
+        }
+    }
 
     // Add Obstacles (Furniture scaled up to look huge)
     // Sofa 1 (Moved forward, Scaled down to 2.0)
@@ -107,14 +157,32 @@ void Level1::load() {
     addObject("battery", Vector3(15, 1, 10), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
     addObject("battery", Vector3(-15, 1, -10), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
     addObject("battery", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
-    // Add Target (Key)
-    addObject("key", Vector3(0, 1, -20), Vector3(0, 0, 0), Vector3(0.5, 0.5, 0.5), false, true, 1.0f);
+    
+    // Add Key (Collectible now, not immediate target)
+    addObject("key", Vector3(0, 1, -20), Vector3(0, 0, 0), Vector3(0.5, 0.5, 0.5), true, false, 1.0f);
+
+    // Add Door Mat Trigger (Invisible, logic handled in Game.cpp)
+    // Positioned at (0, 0, -45) which is in front of the back wall (-50)
+    // Note: We use the same key "door_mat" for the trigger logic in Game.cpp
+    // But now we also render the model.
+    addObject("doorMat", Vector3(0, 0.1, -45), Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.05), false, false, 3.0f);
+    
+    // Add Carpet Model under furniture
+    addObject("carpet", Vector3(11, 0.1, -5), Vector3(0, 180, 0), Vector3(0.2, 0.3, 0.2), false, false, 0.0f);
+
+    // Add Door Model
+    // Positioned at the back wall (-50), slightly forward to avoid z-fighting
+    addObject("door", Vector3(0, 0, -53), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, 0.0f);
+
+    // Add invisible trigger for door logic (using "door_mat" key as expected by Game.cpp)
+    addObject("door_mat", Vector3(2, 0, -45), Vector3(0, 0, 0), Vector3(0, 0, 0), false, false, 3.0f);
 
     std::cout << "Level 1 Loaded" << std::endl;
 }
 
 void Level1::draw() {
     Level::draw();
+    // Door is now drawn as part of the objects list
 }
 
 void Level1::update() {

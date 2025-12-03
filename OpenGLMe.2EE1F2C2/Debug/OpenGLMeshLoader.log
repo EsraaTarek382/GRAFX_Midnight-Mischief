@@ -1,3 +1,24 @@
-﻿  Game.cpp
+﻿  Level2.cpp
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(88,82): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(88,76): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(88,70): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(93,77): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(93,72): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(93,67): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(94,79): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(94,74): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(94,69): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(95,79): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(95,74): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(95,69): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(96,81): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(96,76): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(96,71): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(97,78): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(97,73): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(97,68): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(102,81): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(102,76): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(102,71): warning C4305: 'argument': truncation from 'double' to 'float'
 Camera.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
   OpenGLMeshLoader.vcxproj -> C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\Debug\OpenGLMeshLoader19.exe
