@@ -11,12 +11,11 @@
 
 Game::Game() {
     score = 0;
-    currentLevel = new Level2(); // Start with Level 2
+    currentLevel = new Level1(); // Start with Level 2
     lightAngle = 0.0f;
     timeLeft = 100000.0f; // 60 seconds for level 1
     gameOver = false;
     hasKey = false;
-	level1Complete = true;
     firstMouse = true;
     lastMouseX = 0;
     lastMouseY = 0;
