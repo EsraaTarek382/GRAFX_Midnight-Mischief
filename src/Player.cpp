@@ -5,8 +5,8 @@
 #define PI 3.14159265
 
 Player::Player() {
-    position = Vector3(10, 0, 0);
-    rotation = 0;
+    position = Vector3(0, 0, 35);
+    rotation = 180;
     hasKey = false;
 }
 

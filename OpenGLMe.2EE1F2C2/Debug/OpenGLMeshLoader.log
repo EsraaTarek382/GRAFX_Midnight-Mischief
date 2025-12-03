@@ -1,31 +1,3 @@
-﻿  OpenGLMeshLoader.cpp
-  Game.cpp
-  Level2.cpp
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(111,82): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(111,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(111,70): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(114,36): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(114,81): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(114,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(114,71): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(117,77): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(117,72): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(117,67): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(118,79): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(118,74): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(118,69): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(119,79): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(119,74): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(119,69): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(120,81): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(120,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(120,71): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(121,78): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(121,73): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(121,68): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(126,81): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(126,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\src\Level2.cpp(126,71): warning C4305: 'argument': truncation from 'double' to 'float'
-  Generating Code...
+﻿  Player.cpp
 Camera.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
   OpenGLMeshLoader.vcxproj -> C:\Users\maiha\OneDrive\Documents\GitHub\GRAFX_Midnight-Mischief\Debug\OpenGLMeshLoader19.exe
