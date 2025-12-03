@@ -6,11 +6,13 @@ class Player {
 public:
     Vector3 position;
     float rotation; // Y-axis rotation in degrees
+    float pitch;    // X-axis rotation (for laying down)
     Model_3DS model;
-    Model_3DS keyModel; // Model for the key
     GLTexture playerTex;
-    GLTexture keyTex; // Texture for the key
-    bool hasKey; // Does player have the key?
+    Model_3DS keyModel;
+    GLTexture keyTex;
+    bool hasKey;
+
     
     Player();
     void loadModel(char* path);

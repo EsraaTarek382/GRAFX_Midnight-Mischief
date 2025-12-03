@@ -70,9 +70,14 @@ void Level2::load() {
         }
     }
     loadModel("desk", "assets/models/bedroom/desk.3ds");
-    loadModel("gear", "assets/models/collectibles/gear.3DS");
+    loadModel("gear", "assets/models/collectibles/Gear.3DS");
     loadModel("toybox", "assets/models/bedroom/toybox.3ds");
     loadModel("carpet", "assets/models/living_room/carpet.3ds");
+    loadModel("toygirl", "assets/models/bedroom/Toy girl.3ds");
+    loadModel("toyelephant", "assets/models/bedroom/toyelephant.3DS");
+    loadModel("toycat", "assets/models/bedroom/toycat.3DS");
+
+    
 
     // Load and apply texture to toybox
     toyboxTex.Load("assets/textures/toyboxtext.bmp");
@@ -96,16 +101,18 @@ void Level2::load() {
         }
     }
 
-    // Load and apply texture to gear
-    // gearTex.Load("assets/textures/gold.bmp");
-    // Model_3DS* gearModel = models["gear"];
-    // for (int i = 0; i < gearModel->numObjects; i++) {
-    //     if (gearModel->Objects[i].numMatFaces > 0) {
-    //         int matIndex = gearModel->Objects[i].MatFaces[0].MatIndex;
-    //         gearModel->Materials[matIndex].tex = gearTex;
-    //         gearModel->Materials[matIndex].textured = true;
-    //     }
-    // }
+    if (models.find("desk") != models.end()) {
+        Model_3DS* carpet = models["desk"];
+        GLTexture tex_mat;
+        tex_mat.Load("assets/textures/bed/seamless-wood-texture-free-22.bmp");
+        for (int i = 0; i < carpet->numMaterials; i++) {
+            carpet->Materials[i].tex = tex_mat;
+            carpet->Materials[i].textured = true;
+        }
+    }
+
+
+
 
     Model_3DS* gearModel = models["gear"];
     for (int i = 0; i < gearModel->numObjects; i++) {
@@ -119,21 +126,54 @@ void Level2::load() {
 
     // Add Obstacles (Furniture scaled up)
     addObject("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, 4.0f);
-    addObject("desk", Vector3(15, 0, 0), Vector3(0, -90, 0), Vector3(3, 3, 3), false, false, 3.0f);
+    addObject("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, 3.0f);
     addObject("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, 1.0f);
     addObject("carpet", Vector3(0, 0.1, 0), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, false, 0.0f);
 
     // Add Collectibles (5 Gears - Small)
-    addObject("gear", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), true, false, 1.0f);
-    addObject("gear", Vector3(-5, 1, -5), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), true, false, 1.0f);
-    addObject("gear", Vector3(10, 1, 10), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), true, false, 1.0f);
-    addObject("gear", Vector3(-10, 1, -10), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), true, false, 1.0f);
-    addObject("gear", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), true, false, 1.0f);
-
+    addObject("gear", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(-5, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(10, 1, 10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(-10, 1, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     // Add Target (Toy Box)
-    // Moved to the other side of the room (opposite to door at z=20)
-    // Assuming room is -50 to 50, door is at 20 (spawn), so other side is -40
-    addObject("toybox", Vector3(0, 0, -40), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), false, true, 2.0f);
+    // Increased radius from 2.0f to 5.0f so player triggers it sooner
+    addObject("toybox", Vector3(0, 0, -40), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, true, 5.0f);
+    
+    // Fill toybox with duplicate toys - Bottom layer
+    addObject("toyelephant", Vector3(-2.0f, 0.3f, -39.5f), Vector3(45, 90, 0), Vector3(0.012f, 0.012f, 0.012f), false, false, 0.0f);
+    addObject("toycat", Vector3(1.8f, 0.3f, -40.8f), Vector3(30, 180, 0), Vector3(0.008f, 0.008f, 0.008f), false, false, 0.0f);
+    addObject("toygirl", Vector3(0.5f, 0.3f, -39.2f), Vector3(70, 45, 0), Vector3(0.0012f, 0.0012f, 0.0012f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(-0.8f, 0.3f, -41.5f), Vector3(60, 270, 0), Vector3(0.013f, 0.013f, 0.013f), false, false, 0.0f);
+    
+    // Middle layer - more toys for fullness
+    addObject("toycat", Vector3(-1.5f, 0.5f, -40.3f), Vector3(20, 90, 0), Vector3(0.009f, 0.009f, 0.009f), false, false, 0.0f);
+    addObject("toygirl", Vector3(1.2f, 0.5f, -41.0f), Vector3(85, 270, 0), Vector3(0.0013f, 0.0013f, 0.0013f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(0.3f, 0.5f, -39.8f), Vector3(50, 180, 0), Vector3(0.011f, 0.011f, 0.011f), false, false, 0.0f);
+    addObject("toycat", Vector3(-2.5f, 0.5f, -41.2f), Vector3(40, 0, 0), Vector3(0.0085f, 0.0085f, 0.0085f), false, false, 0.0f);
+    addObject("toygirl", Vector3(2.0f, 0.5f, -40.5f), Vector3(65, 135, 0), Vector3(0.0014f, 0.0014f, 0.0014f), false, false, 0.0f);
+    
+    // Upper layer - additional toys
+    addObject("toyelephant", Vector3(-1.8f, 0.7f, -40.8f), Vector3(35, 45, 0), Vector3(0.0105f, 0.0105f, 0.0105f), false, false, 0.0f);
+    addObject("toycat", Vector3(0.8f, 0.7f, -40.2f), Vector3(25, 225, 0), Vector3(0.0075f, 0.0075f, 0.0075f), false, false, 0.0f);
+    addObject("toygirl", Vector3(-0.5f, 0.7f, -39.5f), Vector3(55, 315, 0), Vector3(0.0011f, 0.0011f, 0.0011f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(2.2f, 0.7f, -41.0f), Vector3(40, 120, 0), Vector3(0.0095f, 0.0095f, 0.0095f), false, false, 0.0f);
+    
+    // Higher layer (y=0.85) - filling more space
+    addObject("toycat", Vector3(-2.2f, 0.85f, -40.0f), Vector3(15, 60, 0), Vector3(0.008f, 0.008f, 0.008f), false, false, 0.0f);
+    addObject("toygirl", Vector3(1.5f, 0.85f, -39.7f), Vector3(75, 200, 0), Vector3(0.0012f, 0.0012f, 0.0012f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(-0.3f, 0.85f, -40.6f), Vector3(45, 150, 0), Vector3(0.01f, 0.01f, 0.01f), false, false, 0.0f);
+    addObject("toycat", Vector3(0.9f, 0.85f, -41.3f), Vector3(30, 300, 0), Vector3(0.0082f, 0.0082f, 0.0082f), false, false, 0.0f);
+    
+    // Near-top layer (y=1.0) - dense packing
+    addObject("toygirl", Vector3(-1.6f, 1.0f, -40.5f), Vector3(60, 90, 0), Vector3(0.0013f, 0.0013f, 0.0013f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(0.6f, 1.0f, -39.8f), Vector3(50, 180, 0), Vector3(0.0108f, 0.0108f, 0.0108f), false, false, 0.0f);
+    addObject("toycat", Vector3(-2.8f, 1.0f, -40.8f), Vector3(35, 270, 0), Vector3(0.0078f, 0.0078f, 0.0078f), false, false, 0.0f);
+    
+    // Top layer - Main toys prominently displayed at the top (y=1.2-1.3)
+    addObject("toygirl", Vector3(-1.0f, 1.3f, -40.0f), Vector3(90, 180, 0), Vector3(0.0015f, 0.0015f, 0.0015f), false, false, 0.0f);
+    addObject("toyelephant", Vector3(1.5f, 1.2f, -40.5f), Vector3(90, 270, 0), Vector3(0.015f, 0.015f, 0.015f), false, false, 0.0f);
+    addObject("toycat", Vector3(-0.2f, 1.35f, -41.0f), Vector3(0, 45, 0), Vector3(0.01f, 0.01f, 0.01f), false, false, 0.0f);
 
     std::cout << "Level 2 Loaded" << std::endl;
 }

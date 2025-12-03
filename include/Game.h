@@ -21,6 +21,12 @@ public:
     int lastMouseX, lastMouseY;
     bool firstMouse;
 
+    // Animation variables
+    bool isWinningAnimation;
+    float animationTime;
+    Vector3 animationStartPos;
+    float animationStartRot;
+
     Game();
     void init();
     void render();

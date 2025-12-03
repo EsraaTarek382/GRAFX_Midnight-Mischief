@@ -19,6 +19,9 @@ Game::Game() {
     firstMouse = true;
     lastMouseX = 0;
     lastMouseY = 0;
+    isWinningAnimation = false;
+    animationTime = 0.0f;
+    
 }
 
 void Game::init() {
@@ -101,8 +104,18 @@ void Game::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glLoadIdentity(); // Reset the modelview matrix
-    camera.update(player.position, player.rotation);
-    camera.look();
+
+    if (gameOver && timeLeft > 0) {
+        // Winning Camera View: Show player on top of toybox
+        // Toybox is at (0, 0, -40). Player is on top.
+        // Position camera exactly above looking straight down, but higher up to see everything
+        gluLookAt(0.0, 20.0, -40.0,  // Eye position (Higher up for better view)
+                  0.0, 0.0, -40.0,   // Look at point (Center of the box)
+                  0.0, 0.0, -1.0);   // Up vector (Top of screen is -Z)
+    } else {
+        camera.update(player.position, player.rotation);
+        camera.look();
+    }
 
     // Update Light Position (Lava Lamp Animation)
     // Light rotates around the center
@@ -139,7 +152,46 @@ void Game::render() {
 }
 
 void Game::update() {
-    if (gameOver) return;
+    if (gameOver) {
+        glutPostRedisplay(); // Keep rendering for the win screen
+        return;
+    }
+
+    // Winning Animation Logic
+    if (isWinningAnimation) {
+        animationTime += 0.016f; // Approx 60 FPS
+        float duration = 2.0f;
+        float t = animationTime / duration;
+        
+        if (t >= 1.0f) {
+            t = 1.0f;
+            switchLevel();
+            return;
+        }
+        
+        // Target position (Top of toybox)
+        // Raised Y to 3.5f to ensure player is clearly above all toys
+        Vector3 targetPos = Vector3(0, 3.5f, -40.0f);
+        
+        // Lerp Position
+        player.position.x = animationStartPos.x + (targetPos.x - animationStartPos.x) * t;
+        player.position.z = animationStartPos.z + (targetPos.z - animationStartPos.z) * t;
+        
+        // Parabolic Jump for Y
+        float jumpHeight = 5.0f;
+        float linearY = animationStartPos.y + (targetPos.y - animationStartPos.y) * t;
+        player.position.y = linearY + jumpHeight * sin(t * 3.14159f);
+        
+        // Rotate to lay on back (Pitch from 0 to -90)
+        player.pitch = -90.0f * t;
+        
+        // Rotate Y to face the camera or align with box? 
+        // Let's keep Y rotation or lerp it to 0 (facing forward)
+        // player.rotation = animationStartRot + (0 - animationStartRot) * t;
+        
+        glutPostRedisplay();
+        return; // Skip rest of update
+    }
 
     // Manual Loop for Background Music
     // Since 'repeat' command failed, we check status and restart if stopped
@@ -223,9 +275,13 @@ void Game::checkCollisions() {
                 PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
             } else if (obj.isTarget) {
                 // Win Level / Switch Level (Legacy target logic, kept for Level 2)
-                std::cout << "Target Reached!" << std::endl;
-                // Sound is handled in switchLevel to distinguish between level up and game win
-                switchLevel();
+                if (!isWinningAnimation) {
+                    isWinningAnimation = true;
+                    animationTime = 0.0f;
+                    animationStartPos = player.position;
+                    animationStartRot = player.rotation;
+                    std::cout << "Target Reached! Starting Animation..." << std::endl;
+                }
             } else {
                 // Obstacle Collision - Push back
                 // Simple response: move player back
@@ -252,6 +308,7 @@ void Game::switchLevel() {
         currentLevel->load();
         player.position = Vector3(0, 0, 20); // Spawn on the other side of the door (assuming door is at -20 in L1, so +20 in L2)
         player.rotation = 180.0f; // Face the room
+        player.pitch = 0.0f; // Reset pitch
         timeLeft = 100000.0f; // Reset timer
         hasKey = false; // Reset key for next level logic
         player.hasKey = false; // Remove key from hand
@@ -337,6 +394,8 @@ void Game::renderTimer() {
 }
 
 void Game::handleInput(unsigned char key, int x, int y) {
+    if (isWinningAnimation) return;
+
     switch (key) {
     case 'w': player.move(0.5f, 0); break;
     case 's': player.move(-0.5f, 0); break;
@@ -349,6 +408,8 @@ void Game::handleInput(unsigned char key, int x, int y) {
 }
 
 void Game::handleMouseMove(int x, int y) {
+    if (isWinningAnimation) return;
+
     if (firstMouse) {
         lastMouseX = x;
         lastMouseY = y;

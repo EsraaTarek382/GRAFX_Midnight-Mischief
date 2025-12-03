@@ -112,5 +112,16 @@ void Level::renderWalls() {
     glEnd();
     glPopMatrix();
 
+    // Front Wall
+    glPushMatrix();
+    glBegin(GL_QUADS);
+    glNormal3f(0, 0, -1);
+    glTexCoord2f(0, 0); glVertex3f(50, 0, 50);
+    glTexCoord2f(5, 0); glVertex3f(-50, 0, 50);
+    glTexCoord2f(5, 5); glVertex3f(-50, 20, 50);
+    glTexCoord2f(0, 5); glVertex3f(50, 20, 50);
+    glEnd();
+    glPopMatrix();
+
     glEnable(GL_LIGHTING);
 }

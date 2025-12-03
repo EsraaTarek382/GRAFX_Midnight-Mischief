@@ -7,6 +7,7 @@
 Player::Player() {
     position = Vector3(0, 0, 35);
     rotation = 180;
+    pitch = 0;
     hasKey = false;
 }
 
@@ -37,6 +38,7 @@ void Player::draw() {
     glPushMatrix();
     glTranslatef(position.x, position.y, position.z);
     glRotatef(rotation, 0, 1, 0);
+    glRotatef(pitch, 1, 0, 0);
     
     // Enable textures
     glEnable(GL_TEXTURE_2D);
