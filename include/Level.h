@@ -6,6 +6,11 @@
 #include <string>
 #include <map>
 
+enum CollisionType {
+    COLLISION_CIRCLE,
+    COLLISION_BOX
+};
+
 struct GameObject {
     Vector3 position;
     Vector3 rotation;
@@ -14,7 +19,9 @@ struct GameObject {
     bool isCollectible;
     bool isTarget;
     bool isActive;
-    float radius; // Collision radius
+    float radius; // Collision radius (for circle collision)
+    CollisionType collisionType; // Type of collision shape
+    Vector3 boxSize; // Half-extents for box collision (width, height, depth from center)
 };
 
 class Level {
@@ -33,4 +40,5 @@ public:
     void renderWalls();
     void loadModel(std::string key, char* path);
     void addObject(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, float radius);
+    void addObjectWithBox(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, Vector3 boxSize);
 };

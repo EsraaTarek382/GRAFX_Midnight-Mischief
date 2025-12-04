@@ -18,6 +18,23 @@ void Level::addObject(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 sc
     obj.isTarget = target;
     obj.isActive = true;
     obj.radius = radius;
+    obj.collisionType = COLLISION_CIRCLE;
+    obj.boxSize = Vector3(0, 0, 0);
+    objects.push_back(obj);
+}
+
+void Level::addObjectWithBox(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, Vector3 boxSize) {
+    GameObject obj;
+    obj.position = pos;
+    obj.rotation = rot;
+    obj.scale = scale;
+    obj.modelKey = modelKey;
+    obj.isCollectible = collectible;
+    obj.isTarget = target;
+    obj.isActive = true;
+    obj.radius = 0.0f;
+    obj.collisionType = COLLISION_BOX;
+    obj.boxSize = boxSize;
     objects.push_back(obj);
 }
 

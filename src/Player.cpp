@@ -1,6 +1,8 @@
 #include "../include/Player.h"
+#include "../include/Game.h"
 #include "../include/glut.h"
 #include <cmath>
+#include <windows.h>
 
 #define PI 3.14159265
 
@@ -186,10 +188,36 @@ void Player::draw() {
     glPopMatrix();
 }
 
+Vector3 Player::getNextPosition(float d, float r) const {
+    Vector3 nextPos = position;
+    float nextRot = rotation + r;
+    
+    float rad = nextRot * PI / 180.0;
+    nextPos.x += d * sin(rad);
+    nextPos.z += d * cos(rad);
+    
+    return nextPos;
+}
+
 void Player::move(float d, float r) {
     rotation += r;
     
     float rad = rotation * PI / 180.0;
     position.x += d * sin(rad);
     position.z += d * cos(rad);
+}
+
+void Player::moveWithCollisionCheck(float d, float r, Game* game) {
+    // Get the next position if we were to move
+    Vector3 nextPos = getNextPosition(d, r);
+    
+    // Check if moving would cause a collision
+    if (!game->checkCollisionAtPosition(nextPos)) {
+        // Safe to move
+        move(d, r);
+    } else {
+        // Can't move at all - just allow rotation
+        rotation += r;
+        PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
+    }
 }

@@ -2,6 +2,9 @@
 #include "Utils.h"
 #include "Model_3DS.h"
 
+// Forward declaration
+class Game;
+
 class Player {
 public:
     Vector3 position;
@@ -19,4 +22,6 @@ public:
     void setMaterialTexture(int objectIndex, GLTexture& texture);
     void draw();
     void move(float d, float r); // d: distance (forward/back), r: rotation (left/right)
+    Vector3 getNextPosition(float d, float r) const; // Calculate next position without moving
+    void moveWithCollisionCheck(float d, float r, Game* game); // Move with collision detection
 };

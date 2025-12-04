@@ -111,7 +111,7 @@ void Level1::load() {
 
     // Load new models for Carpet and DoorMat
     loadModel("carpet", "assets/models/living_room/carpet.3ds");
-    loadModel("doorMat", "assets/models/living_room/carpet.3ds"); // Use carpet model for doorMat
+    loadModel("door_mat", "assets/models/living_room/carpet.3ds"); // Use carpet model for door_mat
     loadModel("door", "assets/models/living_room/Inside door.3ds");
 
     // Apply texture to carpet model
@@ -124,8 +124,8 @@ void Level1::load() {
     }
 
     // Apply texture to doorMat model
-    if (models.find("doorMat") != models.end()) {
-        Model_3DS* mat = models["doorMat"];
+    if (models.find("door_mat") != models.end()) {
+        Model_3DS* mat = models["door_mat"];
         for (int i = 0; i < mat->numMaterials; i++) {
             mat->Materials[i].tex = doorMatTex;
             mat->Materials[i].textured = true;
@@ -142,14 +142,20 @@ void Level1::load() {
     }
 
     // Add Obstacles (Furniture scaled up to look huge)
-    // Sofa 1 (Moved forward, Scaled down to 2.0)
-    addObject("sofa", Vector3(0, 0, -5), Vector3(0, 0, 0), Vector3(2, 2, 2), false, false, 2.0f);
-    // Sofa 2 (L-shape, moved forward to match, Scaled down to 2.0)
-    addObject("sofa", Vector3(15, 0, -18), Vector3(0, 270, 0), Vector3(2, 2, 2), false, false, 2.0f);
+    // Sofa 1 (L-shaped) - Using box collision for better accuracy
+	// Position at (0, 0, -5), approximate L-shape with box: 3.5*10 units
+    addObjectWithBox("sofa", Vector3(0, 0, -5), Vector3(0, 0, 0), Vector3(2, 2, 2), false, false, Vector3(3.5f, 2.0f, 10.0f));
     
-    addObject("table", Vector3(13, 0, 1), Vector3(0, 90, 0), Vector3(8, 8, 8), false, false, 2.0f);
-    // Scaled down chair to be more reasonable (1.5 instead of 3)
-    addObject("chair", Vector3(-10, 0, 5), Vector3(0, 45, 0), Vector3(1.5, 1.5, 1.5), false, false, 1.5f);
+    // Sofa 2 (L-shaped, rotated 270 degrees) - Using box collision
+	// Position at (15, 0, -18), approximate L-shape with box:  10*3.5 units
+    addObjectWithBox("sofa", Vector3(15, 0, -18), Vector3(0, 270, 0), Vector3(2, 2, 2), false, false, Vector3(10.0f, 2.0f, 3.5f));
+    
+    // Table - Using box collision for rectangular shape
+    // Large table scaled 8x, approximate box: 2*2 units
+    addObjectWithBox("table", Vector3(13, 0, 1), Vector3(0, 90, 0), Vector3(8, 8, 8), false, false, Vector3(2.0f, 4.0f, 2.0f));
+    
+    // Chair - Keep circle collision since it's roughly circular
+    addObject("chair", Vector3(-10, 0, 5), Vector3(0, 45, 0), Vector3(1.5, 1.5, 1.5), false, false, 2.0f);
 
     // Add Collectibles (5 Batteries - Small)
     addObject("battery", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
@@ -165,17 +171,17 @@ void Level1::load() {
     // Positioned at (0, 0, -45) which is in front of the back wall (-50)
     // Note: We use the same key "door_mat" for the trigger logic in Game.cpp
     // But now we also render the model.
-    addObject("doorMat", Vector3(0, 0.1, -45), Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.05), false, false, 3.0f);
+    addObject("doorMat", Vector3(0, 0.1, -45), Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.05), false, false, 0.0f);
     
     // Add Carpet Model under furniture
     addObject("carpet", Vector3(11, 0.1, -5), Vector3(0, 180, 0), Vector3(0.2, 0.3, 0.2), false, false, 0.0f);
 
     // Add Door Model
     // Positioned at the back wall (-50), slightly forward to avoid z-fighting
-    addObject("door", Vector3(0, 0, -53), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, 0.0f);
+    addObject("door", Vector3(0, 0, -53), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, 0.5f);
 
     // Add invisible trigger for door logic (using "door_mat" key as expected by Game.cpp)
-    addObject("door_mat", Vector3(2, 0, -45), Vector3(0, 0, 0), Vector3(0, 0, 0), false, false, 3.0f);
+    addObject("door_mat", Vector3(2, 0, -45), Vector3(0, 0, 0), Vector3(0, 0, 0), false, false, 0.0f);
 
     std::cout << "Level 1 Loaded" << std::endl;
 }

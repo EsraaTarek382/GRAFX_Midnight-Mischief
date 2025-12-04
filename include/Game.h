@@ -39,4 +39,5 @@ public:
     void renderScore();
     void renderTimer();
     void switchLevel();
+    bool checkCollisionAtPosition(const Vector3& pos); // Check if position collides with obstacles
 };

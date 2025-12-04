@@ -1,30 +1,30 @@
-﻿  Game.cpp
-  Level2.cpp
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(128,82): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(128,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(128,70): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(131,36): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(131,81): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(131,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(131,71): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(134,85): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(134,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(134,67): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(135,87): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(135,78): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(135,69): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(136,87): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(136,78): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(136,69): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(137,89): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(137,80): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(137,71): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(138,86): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(138,77): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(138,68): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(141,81): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(141,76): warning C4305: 'argument': truncation from 'double' to 'float'
-C:\Users\omar tarek\Downloads\Midnight Mischief\src\Level2.cpp(141,71): warning C4305: 'argument': truncation from 'double' to 'float'
+﻿  Level1.cpp
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(161,80): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(161,75): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(161,70): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(162,82): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(162,77): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(162,72): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(163,82): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(163,77): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(163,72): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(164,84): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(164,79): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(164,74): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(165,81): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(165,76): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(165,71): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(174,37): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(174,86): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(174,80): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(174,74): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(177,37): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(177,85): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(177,80): warning C4305: 'argument': truncation from 'double' to 'float'
+D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\src\Level1.cpp(177,75): warning C4305: 'argument': truncation from 'double' to 'float'
+  Player.cpp
   Generating Code...
 Camera.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
-  OpenGLMeshLoader.vcxproj -> C:\Users\omar tarek\Downloads\Midnight Mischief\Debug\OpenGLMeshLoader19.exe
+  OpenGLMeshLoader.vcxproj -> D:\Workspaces\GitHub\GRAFX_Midnight-Mischief\Debug\OpenGLMeshLoader19.exe
+  'pwsh.exe' is not recognized as an internal or external command,
+  operable program or batch file.

@@ -11,7 +11,7 @@
 
 Game::Game() {
     score = 0;
-    currentLevel = new Level1(); // Start with Level 2
+    currentLevel = new Level1(); // Start with Level 1
     lightAngle = 0.0f;
     timeLeft = 100000.0f; // 60 seconds for level 1
     gameOver = false;
@@ -232,8 +232,6 @@ void Game::update() {
 void Game::checkCollisions() {
     if (!currentLevel) return;
 
-    Vector3 nextPos = player.position; // Simplified: check current pos
-    
     for (auto& obj : currentLevel->objects) {
         if (!obj.isActive) continue;
 
@@ -282,19 +280,69 @@ void Game::checkCollisions() {
                     animationStartRot = player.rotation;
                     std::cout << "Target Reached! Starting Animation..." << std::endl;
                 }
-            } else {
-                // Obstacle Collision - Push back
-                // Simple response: move player back
-                float overlap = (1.0f + obj.radius) - dist;
-                float angle = atan2(dz, dx);
-                player.position.x += cos(angle) * overlap;
-                player.position.z += sin(angle) * overlap;
+            }
+            // Obstacle collision is now handled in checkCollisionAtPosition
+            // before movement occurs, so we don't need the pushback logic here anymore
+        }
+    }
+}
                 
-                // Play bump sound (limit frequency if needed, but for now simple is fine)
-                PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
+bool Game::checkCollisionAtPosition(const Vector3& pos) {
+    if (!currentLevel) return false;
+    
+    const float playerRadius = 1.0f; // Player's collision radius
+    
+    for (auto& obj : currentLevel->objects) {
+        if (!obj.isActive) continue;
+        
+        // Skip collectibles and targets
+        if (obj.isCollectible || obj.isTarget) {
+            continue;
+        }
+        
+        if (obj.collisionType == COLLISION_CIRCLE) {
+            if (obj.radius <= 0.0f) continue; // Skip decorative objects
+            
+            // Circle to Circle collision
+            float dx = pos.x - obj.position.x;
+            float dz = pos.z - obj.position.z;
+            float dist = sqrt(dx*dx + dz*dz);
+            
+            if (dist < (playerRadius + obj.radius)) {
+                return true; // Collision detected
+            }
+        } 
+        else if (obj.collisionType == COLLISION_BOX) {
+            // Circle to Axis-Aligned Bounding Box (AABB) collision
+            // Find the closest point on the box to the circle center
+            
+            float closestX = pos.x;
+            float closestZ = pos.z;
+            
+            // Clamp the circle center to the box bounds
+            float boxMinX = obj.position.x - obj.boxSize.x;
+            float boxMaxX = obj.position.x + obj.boxSize.x;
+            float boxMinZ = obj.position.z - obj.boxSize.z;
+            float boxMaxZ = obj.position.z + obj.boxSize.z;
+            
+            if (closestX < boxMinX) closestX = boxMinX;
+            if (closestX > boxMaxX) closestX = boxMaxX;
+            if (closestZ < boxMinZ) closestZ = boxMinZ;
+            if (closestZ > boxMaxZ) closestZ = boxMaxZ;
+            
+            // Calculate distance from circle center to closest point
+            float dx = pos.x - closestX;
+            float dz = pos.z - closestZ;
+            float distSquared = dx*dx + dz*dz;
+            
+            // Check if distance is less than player radius
+            if (distSquared < (playerRadius * playerRadius)) {
+                return true; // Collision detected
             }
         }
     }
+    
+    return false; // No collision
 }
 
 void Game::switchLevel() {
@@ -397,10 +445,10 @@ void Game::handleInput(unsigned char key, int x, int y) {
     if (isWinningAnimation) return;
 
     switch (key) {
-    case 'w': player.move(0.5f, 0); break;
-    case 's': player.move(-0.5f, 0); break;
-    case 'a': player.move(0, 5.0f); break;
-    case 'd': player.move(0, -5.0f); break;
+    case 'w': player.moveWithCollisionCheck(0.5f, 0, this); break;
+    case 's': player.moveWithCollisionCheck(-0.5f, 0, this); break;
+    case 'a': player.moveWithCollisionCheck(0, 5.0f, this); break;
+    case 'd': player.moveWithCollisionCheck(0, -5.0f, this); break;
     case '1': camera.setMode(FIRST_PERSON); break;
     case '3': camera.setMode(THIRD_PERSON); break;
     case 27: exit(0); break;
