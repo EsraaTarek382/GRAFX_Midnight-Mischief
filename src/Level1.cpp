@@ -169,20 +169,14 @@ void Level1::load() {
     // Add Key (Collectible now, not immediate target)
     addObject("key", Vector3(0, 1, -20), Vector3(0, 0, 0), Vector3(0.5, 0.5, 0.5), true, false, 1.0f);
 
-    // Add Door Mat (Visual only, positioned in front of door)
+    // Add Door Mat (Visual only - no collision)
     addObject("doorMat", Vector3(1, 0.1, -45), Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.05), false, false, 0.0f);
 
     // Add Carpet Model under furniture
     addObject("carpet", Vector3(11, 0.1, -5), Vector3(0, 180, 0), Vector3(0.2, 0.3, 0.2), false, false, 0.0f);
 
-    // Add Door Model with box collision
-    // Positioned at the back wall (-50)
-    // Box size: 2 units wide, 4*4 units
-    addObjectWithBox("door", Vector3(0, 0, -54), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, Vector3(4.0f, 6.0f, 4.0f));
-
-    // Add invisible trigger for door logic (using "door_mat" key as expected by Game.cpp)
-    // Positioned at (0, 0, -45) which is in front of the door
-    addObject("door_mat", Vector3(0, 0, -45), Vector3(0, 0, 0), Vector3(0, 0, 0), false, false, 0.0f);
+    // Add Door Model - THIS IS THE TRIGGER
+    addObjectWithBox("door", Vector3(0, 0, -54), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, Vector3(4.5f, 6.0f, 4.0f));
 
     std::cout << "Level 1 Loaded" << std::endl;
 }

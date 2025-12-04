@@ -235,12 +235,37 @@ void Game::checkCollisions() {
     for (auto& obj : currentLevel->objects) {
         if (!obj.isActive) continue;
 
-        // Simple distance check (Circle collision)
-        float dx = player.position.x - obj.position.x;
-        float dz = player.position.z - obj.position.z;
-        float dist = sqrt(dx*dx + dz*dz);
+        bool isColliding = false;
 
-        if (dist < (1.0f + obj.radius)) { // Player radius approx 1.0
+        if (obj.collisionType == COLLISION_CIRCLE) {
+            // Circle to Circle collision check
+            float dx = player.position.x - obj.position.x;
+            float dz = player.position.z - obj.position.z;
+            float dist = sqrt(dx*dx + dz*dz);
+            if (dist < (1.0f + obj.radius)) { // Player radius approx 1.0
+                isColliding = true;
+            }
+        }
+        else if (obj.collisionType == COLLISION_BOX) {
+            // Circle to Box collision check
+            float closestX = player.position.x;
+            if (closestX < obj.position.x - obj.boxSize.x) closestX = obj.position.x - obj.boxSize.x;
+            if (closestX > obj.position.x + obj.boxSize.x) closestX = obj.position.x + obj.boxSize.x;
+
+            float closestZ = player.position.z;
+            if (closestZ < obj.position.z - obj.boxSize.z) closestZ = obj.position.z - obj.boxSize.z;
+            if (closestZ > obj.position.z + obj.boxSize.z) closestZ = obj.position.z + obj.boxSize.z;
+
+            float dx = player.position.x - closestX;
+            float dz = player.position.z - closestZ;
+            float distSquared = dx * dx + dz * dz;
+
+            if (distSquared < (1.0f * 1.0f)) { // Player radius squared
+                isColliding = true;
+            }
+        }
+
+        if (isColliding) {
             // Special Logic for Key
             if (obj.modelKey == "key") {
                 obj.isActive = false;
@@ -253,14 +278,22 @@ void Game::checkCollisions() {
                 continue;
             }
 
-            // Special Logic for Door Mat
-            if (obj.modelKey == "door_mat") {
+            // Special Logic for Door - THIS IS THE TRIGGER
+            if (obj.modelKey == "door") {
                 if (hasKey) {
-                    std::cout << "Door Unlocked!" << std::endl;
+                    std::cout << "Door Unlocked! Switching level..." << std::endl;
                     switchLevel();
+                    return; // Exit immediately after switching
                 } else {
-                    // Optional: Print "Locked" message (throttle this to avoid spam)
-                    // std::cout << "Door Locked! Find the key." << std::endl;
+                    // Play bump sound when trying to open door without key
+                    static int lastBumpFrame = -10;
+                    static int frameCount = 0;
+                    frameCount++;
+                    if (frameCount - lastBumpFrame > 30) { // Throttle sound
+                        PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
+                        std::cout << "Door Locked! Find the key." << std::endl;
+                        lastBumpFrame = frameCount;
+                    }
                 }
                 continue;
             }
@@ -281,8 +314,6 @@ void Game::checkCollisions() {
                     std::cout << "Target Reached! Starting Animation..." << std::endl;
                 }
             }
-            // Obstacle collision is now handled in checkCollisionAtPosition
-            // before movement occurs, so we don't need the pushback logic here anymore
         }
     }
 }
@@ -295,8 +326,8 @@ bool Game::checkCollisionAtPosition(const Vector3& pos) {
     for (auto& obj : currentLevel->objects) {
         if (!obj.isActive) continue;
         
-        // Skip collectibles and targets
-        if (obj.isCollectible || obj.isTarget) {
+        // Skip collectibles, targets, and the door (door is a trigger, not a blocker)
+        if (obj.isCollectible || obj.isTarget || (obj.modelKey == "door" && player.hasKey)) {
             continue;
         }
         
