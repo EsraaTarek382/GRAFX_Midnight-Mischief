@@ -61,6 +61,10 @@ void Level1::load() {
             }
             };
 
+        // Hide object 0 (unwanted rectangle above chair) by scaling it to zero
+        if (chair->numObjects > 0) {
+            chair->Objects[0].pos.y = -1000.0f; // Move it far below to hide it
+        }
         setTex(1, tex_fabric);
         setTex(2, tex_wood);
         setTex(3, tex_wood);
