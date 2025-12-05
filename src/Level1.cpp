@@ -1,7 +1,8 @@
 #include "../include/Level1.h"
 #include <iostream>
 
-void Level1::load() {
+void Level1::load()
+{
     // Load Textures
     groundTex.Load("assets/textures/bedroom_floor.bmp");
     wallTex.Load("assets/textures/wall_living.bmp");
@@ -10,11 +11,13 @@ void Level1::load() {
     loadModel("sofa", "assets/models/living_room/sofa.3ds");
 
     // Apply textures to the sofa manually
-    if (models.find("sofa") != models.end()) {
-        Model_3DS* sofa = models["sofa"];
+    if (models.find("sofa") != models.end())
+    {
+        Model_3DS *sofa = models["sofa"];
         GLTexture tex_s3;
         tex_s3.Load("assets/textures/fabric.bmp");
-        for (int i = 0; i < sofa->numMaterials; i++) {
+        for (int i = 0; i < sofa->numMaterials; i++)
+        {
             std::string matName = sofa->Materials[i].name;
             sofa->Materials[i].tex = tex_s3;
             sofa->Materials[i].textured = true;
@@ -23,20 +26,24 @@ void Level1::load() {
 
     loadModel("table", "assets/models/living_room/table.3ds");
     // Apply textures to the table manually
-    if (models.find("table") != models.end()) {
-        Model_3DS* table = models["table"];
+    if (models.find("table") != models.end())
+    {
+        Model_3DS *table = models["table"];
         GLTexture tex_wood, tex_reflection;
         tex_wood.Load("assets/textures/wood.bmp");
         tex_reflection.Load("assets/textures/Reflexion.bmp");
 
-        for (int i = 0; i < table->numMaterials; i++) {
+        for (int i = 0; i < table->numMaterials; i++)
+        {
             std::string matName = table->Materials[i].name;
             // Check for both "Reflexion" and the potential mangled name from the warning
-            if (matName.find("Wood_Tabl") != std::string::npos) {
+            if (matName.find("Wood_Tabl") != std::string::npos)
+            {
                 table->Materials[i].tex = tex_wood;
                 table->Materials[i].textured = true;
             }
-            else if (matName.find("Reflexion") != std::string::npos || matName.find("Reflexionbmp") != std::string::npos) {
+            else if (matName.find("Reflexion") != std::string::npos || matName.find("Reflexionbmp") != std::string::npos)
+            {
                 table->Materials[i].tex = tex_reflection;
                 table->Materials[i].textured = true;
             }
@@ -46,20 +53,23 @@ void Level1::load() {
     loadModel("chair", "assets/models/chair1/Modern Chair of mine1.3ds");
 
     // Apply textures to the chair manually (as it was in the original code)
-    if (models.find("chair") != models.end()) {
-        Model_3DS* chair = models["chair"];
+    if (models.find("chair") != models.end())
+    {
+        Model_3DS *chair = models["chair"];
         GLTexture tex_wood, tex_fabric;
         tex_wood.Load("assets/textures/wood.bmp");
         tex_fabric.Load("assets/textures/fabric.bmp");
 
         // Helper to set texture on a specific object index
-        auto setTex = [&](int objIdx, GLTexture& tex) {
-            if (objIdx < chair->numObjects && chair->Objects[objIdx].numMatFaces > 0) {
+        auto setTex = [&](int objIdx, GLTexture &tex)
+        {
+            if (objIdx < chair->numObjects && chair->Objects[objIdx].numMatFaces > 0)
+            {
                 int matIndex = chair->Objects[objIdx].MatFaces[0].MatIndex;
                 chair->Materials[matIndex].tex = tex;
                 chair->Materials[matIndex].textured = true;
             }
-            };
+        };
 
         setTex(1, tex_fabric);
         setTex(2, tex_wood);
@@ -69,24 +79,28 @@ void Level1::load() {
     loadModel("battery", "assets/models/collectibles/battery.3ds");
 
     // Apply textures to the battery manually and debug material names
-    if (models.find("battery") != models.end()) {
-        Model_3DS* battery = models["battery"];
+    if (models.find("battery") != models.end())
+    {
+        Model_3DS *battery = models["battery"];
         GLTexture tex_battery_body, tex_battery_detail;
 
         // Load textures
-        tex_battery_body.Load("assets/textures/battery_body.bmp"); // Replace with the correct texture file
+        tex_battery_body.Load("assets/textures/battery_body.bmp");     // Replace with the correct texture file
         tex_battery_detail.Load("assets/textures/battery_detail.bmp"); // Replace with the correct texture file
 
-        for (int i = 0; i < battery->numMaterials; i++) {
+        for (int i = 0; i < battery->numMaterials; i++)
+        {
             std::string matName = battery->Materials[i].name;
             std::cout << "Battery Material [" << i << "]: " << matName << std::endl;
 
             // Apply textures based on material names
-            if (matName.find("12_Volt_Economy_Battery_0") != std::string::npos) {
+            if (matName.find("12_Volt_Economy_Battery_0") != std::string::npos)
+            {
                 battery->Materials[i].tex = tex_battery_body;
                 battery->Materials[i].textured = true;
             }
-            else if (matName.find("Material_1") != std::string::npos) {
+            else if (matName.find("Material_1") != std::string::npos)
+            {
                 battery->Materials[i].tex = tex_battery_detail;
                 battery->Materials[i].textured = true;
             }
@@ -96,11 +110,13 @@ void Level1::load() {
     loadModel("key", "assets/models/living_room/key.3ds");
 
     // Apply golden texture to the key
-    if (models.find("key") != models.end()) {
-        Model_3DS* key = models["key"];
+    if (models.find("key") != models.end())
+    {
+        Model_3DS *key = models["key"];
         GLTexture tex_gold;
         tex_gold.Load("assets/textures/golden.bmp");
-        for (int i = 0; i < key->numMaterials; i++) {
+        for (int i = 0; i < key->numMaterials; i++)
+        {
             key->Materials[i].tex = tex_gold;
             key->Materials[i].textured = true;
         }
@@ -117,27 +133,33 @@ void Level1::load() {
     loadModel("door", "assets/models/living_room/Inside door.3ds");
 
     // Apply texture to carpet model
-    if (models.find("carpet") != models.end()) {
-        Model_3DS* carpet = models["carpet"];
-        for (int i = 0; i < carpet->numMaterials; i++) {
+    if (models.find("carpet") != models.end())
+    {
+        Model_3DS *carpet = models["carpet"];
+        for (int i = 0; i < carpet->numMaterials; i++)
+        {
             carpet->Materials[i].tex = carpetTex;
             carpet->Materials[i].textured = true;
         }
     }
 
     // Apply texture to doorMat model
-    if (models.find("doorMat") != models.end()) {
-        Model_3DS* mat = models["doorMat"];
-        for (int i = 0; i < mat->numMaterials; i++) {
+    if (models.find("doorMat") != models.end())
+    {
+        Model_3DS *mat = models["doorMat"];
+        for (int i = 0; i < mat->numMaterials; i++)
+        {
             mat->Materials[i].tex = doorMatTex;
             mat->Materials[i].textured = true;
         }
     }
 
     // Apply texture to door model
-    if (models.find("door") != models.end()) {
-        Model_3DS* door = models["door"];
-        for (int i = 0; i < door->numMaterials; i++) {
+    if (models.find("door") != models.end())
+    {
+        Model_3DS *door = models["door"];
+        for (int i = 0; i < door->numMaterials; i++)
+        {
             door->Materials[i].tex = doorTex;
             door->Materials[i].textured = true;
         }
@@ -181,16 +203,20 @@ void Level1::load() {
     std::cout << "Level 1 Loaded" << std::endl;
 }
 
-void Level1::draw() {
+void Level1::draw()
+{
     Level::draw();
     // Door is now drawn as part of the objects list
 }
 
-void Level1::update() {
-        // Rotate collectibles
-        for (auto& obj : objects) {
-            if (obj.isCollectible || obj.isTarget) {
-                obj.rotation.y += 1.0f;
-            }
+void Level1::update()
+{
+    // Rotate collectibles
+    for (auto &obj : objects)
+    {
+        if (obj.isCollectible || obj.isTarget)
+        {
+            obj.rotation.y += 1.0f;
         }
+    }
 }
