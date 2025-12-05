@@ -125,9 +125,9 @@ void Level2::load() {
 }
 
     // Add Obstacles (Furniture scaled up)
-    addObject("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, 4.0f);
-    addObject("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, 3.0f);
-    addObject("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, 1.0f);
+    addObjectWithBox("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, Vector3(6.5f, 3.0f, 12.0f));
+    addObjectWithBox("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, Vector3(3.0f, 6.0f, 8.0f));
+    addObjectWithBox("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, Vector3(6.0f, 6.0f, 0.5f));
     addObject("carpet", Vector3(0, 0.1, 0), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, false, 0.0f);
 
     // Add Collectibles (5 Gears - Small)
@@ -136,6 +136,7 @@ void Level2::load() {
     addObject("gear", Vector3(10, 1, 10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(-10, 1, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    
     // Add Target (Toy Box)
     // Increased radius from 2.0f to 5.0f so player triggers it sooner
     addObject("toybox", Vector3(0, 0, -40), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, true, 5.0f);

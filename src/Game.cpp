@@ -229,6 +229,7 @@ void Game::update() {
     glutPostRedisplay();
 }
 
+// (what happens when I'm here?)
 void Game::checkCollisions() {
     if (!currentLevel) return;
 
@@ -276,29 +277,12 @@ void Game::checkCollisions() {
                 std::cout << "Key Collected! Go to the door!" << std::endl;
                 PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
                 continue;
-            }
-
-            // Special Logic for Door - THIS IS THE TRIGGER
-            if (obj.modelKey == "door") {
-                if (hasKey) {
-                    std::cout << "Door Unlocked! Switching level..." << std::endl;
-                    switchLevel();
-                    return; // Exit immediately after switching
-                } else {
-                    // Play bump sound when trying to open door without key
-                    static int lastBumpFrame = -10;
-                    static int frameCount = 0;
-                    frameCount++;
-                    if (frameCount - lastBumpFrame > 30) { // Throttle sound
-                        PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
-                        std::cout << "Door Locked! Find the key." << std::endl;
-                        lastBumpFrame = frameCount;
-                    }
-                }
-                continue;
-            }
-
-            if (obj.isCollectible) {
+            } else if (obj.modelKey == "door" && hasKey) {
+                // Special Logic for Door - THIS IS THE TRIGGER
+                std::cout << "Door Unlocked! Switching level..." << std::endl;
+                switchLevel();
+                return; // Exit immediately after switching
+            } else if (obj.isCollectible) {
                 // Collect
                 obj.isActive = false;
                 score += 10;
@@ -317,7 +301,8 @@ void Game::checkCollisions() {
         }
     }
 }
-                
+        
+// (can I move here?) 
 bool Game::checkCollisionAtPosition(const Vector3& pos) {
     if (!currentLevel) return false;
     
@@ -326,7 +311,7 @@ bool Game::checkCollisionAtPosition(const Vector3& pos) {
     for (auto& obj : currentLevel->objects) {
         if (!obj.isActive) continue;
         
-        // Skip collectibles, targets, and the door (door is a trigger, not a blocker)
+        // Skip collectibles, targets, and the door (door is a trigger, not a blocker) because I can collide with them
         if (obj.isCollectible || obj.isTarget || (obj.modelKey == "door" && player.hasKey)) {
             continue;
         }
