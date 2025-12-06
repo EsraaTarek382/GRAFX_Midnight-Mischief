@@ -440,6 +440,20 @@ bool Game::checkCollisionAtPosition(const Vector3& pos) {
         }
     }
     
+    // Wall collision - walls are at -50 and 50 for both X and Z
+    // Player stops when their center reaches wallLimit (50 - playerRadius)
+    const float wallLimit = 50.0f - playerRadius;
+    
+    // Exception for door area: allow player to pass through back wall near door
+    // Door is at (0, 0, -54), so allow movement beyond back wall if X is near 0
+    bool inDoorArea = (pos.x > -5.0f && pos.x < 5.0f && pos.z < -wallLimit && pos.z > -55.0f);
+    
+    if (!inDoorArea) {
+        if (pos.x < -wallLimit || pos.x > wallLimit || pos.z < -wallLimit || pos.z > wallLimit) {
+            return true; // Wall collision
+        }
+    }
+    
     return false; // No collision
 }
 
@@ -544,7 +558,6 @@ void Game::handleInput(unsigned char key, int x, int y) {
     case 'd': player.moveWithCollisionCheck(0, -5.0f, this); break;
     case '1': camera.setMode(FIRST_PERSON); break;
     case '3': camera.setMode(THIRD_PERSON); break;
-    case 27: exit(0); break;
     }
 }
 
