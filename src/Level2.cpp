@@ -2,6 +2,9 @@
 #include <iostream>
 
 void Level2::load() {
+    // Initialize lavalamp light animation
+    lavaLampLightPhase = 0.0f;
+    
     // Load Textures
     groundTex.Load("assets/textures/bedroom_floor.bmp");
     wallTex.Load("assets/textures/wall_bedroom.bmp");
@@ -76,6 +79,82 @@ void Level2::load() {
     loadModel("toygirl", "assets/models/bedroom/Toy girl.3ds");
     loadModel("toyelephant", "assets/models/bedroom/toyelephant.3DS");
     loadModel("toycat", "assets/models/bedroom/toycat.3DS");
+    loadModel("lavalamp", "assets/models/lava.3ds");
+
+    // Apply textures to the lavalamp manually
+    if (models.find("lavalamp") != models.end())
+    {
+        Model_3DS *lavalamp = models["lavalamp"];
+
+        // Calculate center of mass to fix rotation pivot
+        float minX = 100000.0f, minY = 100000.0f, minZ = 100000.0f;
+        float maxX = -100000.0f, maxY = -100000.0f, maxZ = -100000.0f;
+        bool hasVerts = false;
+
+        for (int i = 0; i < lavalamp->numObjects; i++)
+        {
+            for (int j = 0; j < lavalamp->Objects[i].numVerts; j++)
+            {
+                float x = lavalamp->Objects[i].Vertexes[3*j];
+                float y = lavalamp->Objects[i].Vertexes[3*j+1];
+                float z = lavalamp->Objects[i].Vertexes[3*j+2];
+
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+                if (z < minZ) minZ = z;
+                if (z > maxZ) maxZ = z;
+                hasVerts = true;
+            }
+        }
+
+        if (hasVerts)
+        {
+            float centerX = (minX + maxX) / 2.0f;
+            float centerY = (minY + maxY) / 2.0f;
+            float centerZ = (minZ + maxZ) / 2.0f;
+
+            lavalamp->pos.x = -centerX;
+            lavalamp->pos.y = -centerY;
+            lavalamp->pos.z = -centerZ;
+        }
+
+        GLTexture tex_lavalamp_metal, tex_lavalamp_body;
+        tex_lavalamp_metal.Load("assets/textures/lavalampmetal.bmp");
+        tex_lavalamp_body.Load("assets/textures/lavalampbody.bmp");
+
+        // Debug: print material names
+        std::cout << "Lavalamp has " << lavalamp->numMaterials << " materials:" << std::endl;
+        for (int i = 0; i < lavalamp->numMaterials; i++)
+        {
+            std::string matName = lavalamp->Materials[i].name;
+            std::cout << "Material [" << i << "]: " << matName << std::endl;
+        }
+
+        // Apply textures: metal to top and bottom (first and last materials), body to the rest
+        for (int i = 0; i < lavalamp->numMaterials; i++)
+        {
+            // Set solid white color to prevent texture blending
+            lavalamp->Materials[i].color.r = 255;
+            lavalamp->Materials[i].color.g = 255;
+            lavalamp->Materials[i].color.b = 255;
+            lavalamp->Materials[i].color.a = 255;
+            
+            // First and last materials are metallic (top cap and bottom base)
+            if (i == 0 || i == lavalamp->numMaterials - 1)
+            {
+                lavalamp->Materials[i].tex = tex_lavalamp_metal;
+                lavalamp->Materials[i].textured = true;
+            }
+            else
+            {
+                // All middle materials are the glowing body
+                lavalamp->Materials[i].tex = tex_lavalamp_body;
+                lavalamp->Materials[i].textured = true;
+            }
+        }
+    }
 
     
 
@@ -128,6 +207,10 @@ void Level2::load() {
     addObjectWithBox("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, Vector3(7.5f, 3.0f, 12.0f));
     addObjectWithBox("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, Vector3(3.5f, 6.0f, 8.0f));
     addObjectWithBox("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, Vector3(6.0f, 6.0f, 0.5f));
+    
+    // Add Lavalamp on desk
+    addObject("lavalamp", Vector3(13, 5.25, 1), Vector3(90, 0, 0), Vector3(0.3, 0.3, 0.3), false, false, 0.0f);
+     addObjectWithBox("toyelephant", Vector3(1, 0, 5), Vector3(0, 90, 0), Vector3(0.012f, 0.012f, 0.012f), false, false,Vector3(1.0f, 1.0f, 1.0f));
     addObject("carpet", Vector3(0, 0.1, 0), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, false, 0.0f);
 
     // Add Collectibles (5 Gears - Small)
@@ -180,14 +263,54 @@ void Level2::load() {
 }
 
 void Level2::draw() {
+    // Enable and setup lavalamp light (GL_LIGHT1)
+    glEnable(GL_LIGHT1);
+    
+    // Lavalamp position (same as the lavalamp object position)
+    GLfloat lavalamp_position[] = { 15.0f, 6.0f, 0.0f, 1.0f };
+    glLightfv(GL_LIGHT1, GL_POSITION, lavalamp_position);
+    
+    // Calculate interpolation factor (oscillates between 0 and 1)
+    float t = (sin(lavaLampLightPhase) + 1.0f) / 2.0f;
+    
+    // Dark red color (when t = 0)
+    float darkRed_r = 0.5f, darkRed_g = 0.0f, darkRed_b = 0.0f;
+    // Light orange color (when t = 1)
+    float lightOrange_r = 1.0f, lightOrange_g = 0.7f, lightOrange_b = 0.3f;
+    
+    // Interpolate between dark red and light orange
+    float r = darkRed_r + t * (lightOrange_r - darkRed_r);
+    float g = darkRed_g + t * (lightOrange_g - darkRed_g);
+    float b = darkRed_b + t * (lightOrange_b - darkRed_b);
+    
+    GLfloat lavalamp_diffuse[] = { r, g, b, 1.0f };
+    GLfloat lavalamp_ambient[] = { r * 0.3f, g * 0.3f, b * 0.3f, 1.0f };
+    GLfloat lavalamp_specular[] = { r, g, b, 1.0f };
+    
+    glLightfv(GL_LIGHT1, GL_DIFFUSE, lavalamp_diffuse);
+    glLightfv(GL_LIGHT1, GL_AMBIENT, lavalamp_ambient);
+    glLightfv(GL_LIGHT1, GL_SPECULAR, lavalamp_specular);
+    
+    // Set attenuation for realistic light falloff
+    glLightf(GL_LIGHT1, GL_CONSTANT_ATTENUATION, 1.0f);
+    glLightf(GL_LIGHT1, GL_LINEAR_ATTENUATION, 0.05f);
+    glLightf(GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 0.01f);
+    
     Level::draw();
 }
 
 void Level2::update() {
+    // Update lavalamp light phase
+    lavaLampLightPhase += 0.05f;
+
     // Rotate collectibles
     for (auto& obj : objects) {
         if (obj.isCollectible) {
             obj.rotation.y += 1.0f;
+        }
+        if (obj.modelKey == "lavalamp")
+        {
+            obj.rotation.z += 1.0f;
         }
     }
 }
