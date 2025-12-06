@@ -27,6 +27,11 @@ public:
     Vector3 animationStartPos;
     float animationStartRot;
 
+    // Transition variables
+    bool isTransitioning;
+    float transitionTime;
+    float transitionDuration;
+
     Game();
     void init();
     void render();

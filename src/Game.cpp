@@ -21,7 +21,9 @@ Game::Game() {
     lastMouseY = 0;
     isWinningAnimation = false;
     animationTime = 0.0f;
-    
+    isTransitioning = false;
+    transitionTime = 0.0f;
+    transitionDuration = 2.0f;
 }
 
 void Game::init() {
@@ -105,6 +107,63 @@ void Game::render() {
 
     glLoadIdentity(); // Reset the modelview matrix
 
+    // Handle Transition Screen
+    if (isTransitioning) {
+        // Calculate fade alpha (fade out then fade in)
+        float fadeAlpha;
+        if (transitionTime < transitionDuration / 2.0f) {
+            // First half: fade to black
+            fadeAlpha = (transitionTime / (transitionDuration / 2.0f));
+        } else {
+            // Second half: fade from black
+            fadeAlpha = 1.0f - ((transitionTime - transitionDuration / 2.0f) / (transitionDuration / 2.0f));
+        }
+
+        // Draw black overlay
+        glDisable(GL_LIGHTING);
+        glDisable(GL_DEPTH_TEST);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        gluOrtho2D(0, width, 0, height);
+        
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0.0f, 0.0f, 0.0f, fadeAlpha);
+        glBegin(GL_QUADS);
+            glVertex2f(0, 0);
+            glVertex2f(width, 0);
+            glVertex2f(width, height);
+            glVertex2f(0, height);
+        glEnd();
+        glDisable(GL_BLEND);
+
+        // Draw "Loading..." text in the middle of transition
+        if (transitionTime > transitionDuration * 0.4f && transitionTime < transitionDuration * 0.6f) {
+            glColor3f(1.0f, 1.0f, 1.0f);
+            glRasterPos2i(width / 2 - 50, height / 2);
+            std::string loadingText = "Loading Level 2...";
+            for (char c : loadingText) {
+                glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
+            }
+        }
+        
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(GL_MODELVIEW);
+        
+        glEnable(GL_LIGHTING);
+        glEnable(GL_DEPTH_TEST);
+        
+        glutSwapBuffers();
+        return;
+    }
+
     if (gameOver && timeLeft > 0) {
         // Winning Camera View: Show player on top of toybox
         // Toybox is at (0, 0, -40). Player is on top.
@@ -152,6 +211,33 @@ void Game::render() {
 }
 
 void Game::update() {
+    // Handle Transition
+    if (isTransitioning) {
+        transitionTime += 0.016f; // Approx 60 FPS
+        
+        // At halfway point, actually switch the level
+        if (transitionTime >= transitionDuration / 2.0f && currentLevel && level1Complete && !dynamic_cast<Level2*>(currentLevel)) {
+            delete currentLevel;
+            currentLevel = new Level2();
+            currentLevel->load();
+            player.position = Vector3(0, 0, 20);
+            player.rotation = 180.0f;
+            player.pitch = 0.0f;
+            timeLeft = 100000.0f;
+            hasKey = false;
+            player.hasKey = false;
+        }
+        
+        // End transition
+        if (transitionTime >= transitionDuration) {
+            isTransitioning = false;
+            transitionTime = 0.0f;
+        }
+        
+        glutPostRedisplay();
+        return;
+    }
+
     if (gameOver) {
         glutPostRedisplay(); // Keep rendering for the win screen
         return;
@@ -367,15 +453,10 @@ void Game::switchLevel() {
         PlaySound(TEXT("assets/sounds/levelup.wav"), NULL, SND_FILENAME | SND_ASYNC);
         
         level1Complete = true;
-        delete currentLevel;
-        currentLevel = new Level2();
-        currentLevel->load();
-        player.position = Vector3(0, 0, 20); // Spawn on the other side of the door (assuming door is at -20 in L1, so +20 in L2)
-        player.rotation = 180.0f; // Face the room
-        player.pitch = 0.0f; // Reset pitch
-        timeLeft = 100000.0f; // Reset timer
-        hasKey = false; // Reset key for next level logic
-        player.hasKey = false; // Remove key from hand
+        
+        // Start transition instead of immediate switch
+        isTransitioning = true;
+        transitionTime = 0.0f;
     } else {
         std::cout << "Game Over! You Win!" << std::endl;
         
@@ -458,7 +539,7 @@ void Game::renderTimer() {
 }
 
 void Game::handleInput(unsigned char key, int x, int y) {
-    if (isWinningAnimation) return;
+    if (isWinningAnimation || isTransitioning) return;
 
     switch (key) {
     case 'w': player.moveWithCollisionCheck(0.5f, 0, this); break;
