@@ -288,6 +288,9 @@ void Game::update() {
     if (currentLevel) {
         currentLevel->update();
     }
+    
+    // Update player animations
+    player.update(0.016f);
 
     // Update Timer
     timeLeft -= 0.016f; // Approx 60 FPS

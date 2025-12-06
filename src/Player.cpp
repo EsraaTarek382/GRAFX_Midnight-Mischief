@@ -11,6 +11,11 @@ Player::Player() {
     rotation = 180;
     pitch = 0;
     hasKey = false;
+    isBumping = false;
+    bumpTime = 0.0f;
+    bumpDirection = 0.0f;
+    bumpOffset = Vector3(0, 0, 0);
+    stumbleRotation = 0.0f;
 }
 
 void Player::loadModel(char* path) {
@@ -38,7 +43,8 @@ void Player::setMaterialTexture(int objectIndex, GLTexture& texture) {
 
 void Player::draw() {
     glPushMatrix();
-    glTranslatef(position.x, position.y + 0.5f, position.z); // Lift player up so feet are on ground
+    
+    glTranslatef(position.x + bumpOffset.x, position.y + 0.5f + bumpOffset.y, position.z + bumpOffset.z);
     glRotatef(rotation, 0, 1, 0);
     glRotatef(pitch, 1, 0, 0);
     
@@ -188,6 +194,32 @@ void Player::draw() {
     glPopMatrix();
 }
 
+void Player::update(float deltaTime) {
+    // Update bump animation
+    if (isBumping) {
+        bumpTime += deltaTime;
+        
+        float duration = 0.2f; // Faster - reduced from 0.6f
+        float t = bumpTime / duration;
+        
+        if (t >= 1.0f) {
+            isBumping = false;
+            bumpTime = 0.0f;
+            bumpOffset = Vector3(0, 0, 0);
+            stumbleRotation = 0.0f;
+        } else {
+            // Simple pushback with smooth return
+            // Ease-out cubic for natural deceleration
+            float pushback = 0.5f * (1.0f - pow(t, 3));
+            
+            bumpOffset.x = -pushback * cos(bumpDirection);
+            bumpOffset.z = -pushback * sin(bumpDirection);
+            bumpOffset.y = 0.0f;
+            stumbleRotation = 0.0f;
+        }
+    }
+}
+
 Vector3 Player::getNextPosition(float d, float r) const {
     Vector3 nextPos = position;
     float nextRot = rotation + r;
@@ -212,12 +244,24 @@ void Player::moveWithCollisionCheck(float d, float r, Game* game) {
     Vector3 nextPos = getNextPosition(d, r);
     
     // Check if moving would cause a collision
+    Vector3 collisionNormal;
     if (!game->checkCollisionAtPosition(nextPos)) {
         // Safe to move
         move(d, r);
     } else {
-        // Can't move at all - just allow rotation
-        rotation += r;
+        // Can't move - trigger bump animation
+        rotation += r; // Still allow rotation
+        
+        // Start bump animation
+        isBumping = true;
+        bumpTime = 0.0f;
+        
+        // Bump direction is opposite to movement direction
+        float moveRad = (rotation + r) * PI / 180.0;
+        float moveDirX = d * sin(moveRad);
+        float moveDirZ = d * cos(moveRad);
+        bumpDirection = atan2(moveDirZ, moveDirX);
+        
         PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
     }
 }
