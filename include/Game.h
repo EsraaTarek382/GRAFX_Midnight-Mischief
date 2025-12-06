@@ -32,6 +32,10 @@ public:
     float transitionTime;
     float transitionDuration;
 
+    // Trampoline tracking
+    Vector3 trampolinePosition;
+    bool hasTrampoline;
+
     Game();
     void init();
     void render();

@@ -24,6 +24,8 @@ Game::Game() {
     isTransitioning = false;
     transitionTime = 0.0f;
     transitionDuration = 2.0f;
+    hasTrampoline = false;
+    trampolinePosition = Vector3(0, 0, 0);
 }
 
 void Game::init() {
@@ -225,6 +227,7 @@ void Game::update() {
             timeLeft = 100000.0f;
             hasKey = false;
             player.hasKey = false;
+            hasTrampoline = false; // Reset to search for trampoline in new level
         }
         
         // End transition
@@ -289,6 +292,17 @@ void Game::update() {
     // Game loop logic
     if (currentLevel) {
         currentLevel->update();
+        
+        // Find trampoline position in Level 2
+        if (!hasTrampoline) {
+            for (auto& obj : currentLevel->objects) {
+                if (obj.modelKey == "trampoline" && obj.isActive) {
+                    trampolinePosition = obj.position;
+                    hasTrampoline = true;
+                    break;
+                }
+            }
+        }
     }
     
     // Update player animations
@@ -558,6 +572,17 @@ void Game::handleInput(unsigned char key, int x, int y) {
     case 's': player.moveWithCollisionCheck(-0.5f, 0, this); break;
     case 'a': player.moveWithCollisionCheck(0, 5.0f, this); break;
     case 'd': player.moveWithCollisionCheck(0, -5.0f, this); break;
+    case ' ': // Space bar
+        if (hasTrampoline) {
+            if (!player.isJumpingOnTrampoline && player.isNearTrampoline(trampolinePosition)) {
+                // Jump onto trampoline
+                player.startTrampolineJump(trampolinePosition);
+            } else if (player.isJumpingOnTrampoline) {
+                // Jump off trampoline
+                player.exitTrampoline();
+            }
+        }
+        break;
     case '1': camera.setMode(FIRST_PERSON); break;
     case '3': camera.setMode(THIRD_PERSON); break;
     }

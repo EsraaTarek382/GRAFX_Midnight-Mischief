@@ -23,6 +23,18 @@ public:
     Vector3 bumpOffset; // Actual pushback offset
     float stumbleRotation; // Side-to-side stumble
 
+    // Trampoline animation variables
+    bool isOnTrampoline;
+    bool isJumpingOnTrampoline;
+    bool isMountingTrampoline; // Jumping onto trampoline
+    bool isDismountingTrampoline; // Jumping off trampoline
+    float trampolineJumpTime;
+    float trampolineJumpHeight;
+    float transitionTime;
+    Vector3 trampolineCenter;
+    Vector3 mountStartPos;
+    Vector3 dismountTargetPos;
+
     
     Player();
     void loadModel(char* path);
@@ -32,4 +44,7 @@ public:
     void move(float d, float r); // d: distance (forward/back), r: rotation (left/right)
     Vector3 getNextPosition(float d, float r) const; // Calculate next position without moving
     void moveWithCollisionCheck(float d, float r, Game* game); // Move with collision detection
+    void startTrampolineJump(const Vector3& trampolinePos); // Jump onto trampoline
+    void exitTrampoline(); // Jump off trampoline
+    bool isNearTrampoline(const Vector3& trampolinePos) const; // Check if near trampoline
 };

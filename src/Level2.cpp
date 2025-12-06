@@ -79,7 +79,20 @@ void Level2::load() {
     loadModel("toygirl", "assets/models/bedroom/Toy girl.3ds");
     loadModel("toyelephant", "assets/models/bedroom/toyelephant.3DS");
     loadModel("toycat", "assets/models/bedroom/toycat.3DS");
+    loadModel("trampoline", "assets/models/bedroom/trampoline.3ds");
     loadModel("lavalamp", "assets/models/lava.3ds");
+
+    // Apply textures to the trampoline manually
+    if (models.find("trampoline") != models.end()) {
+        Model_3DS* trampoline = models["trampoline"];
+        GLTexture tex_trampoline;
+        tex_trampoline.Load("assets/textures/trampolinetext.bmp");
+
+        for (int i = 0; i < trampoline->numMaterials; i++) {
+            trampoline->Materials[i].tex = tex_trampoline;
+            trampoline->Materials[i].textured = true;
+        }
+    }
 
     // Apply textures to the lavalamp manually
     if (models.find("lavalamp") != models.end())
@@ -208,6 +221,10 @@ void Level2::load() {
     addObjectWithBox("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, Vector3(3.5f, 6.0f, 8.0f));
     addObjectWithBox("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, Vector3(6.0f, 6.0f, 0.5f));
     
+    // Add Trampoline in front of the slide/toy (circular collision)
+    addObject("trampoline", Vector3(-10, 0, -10), Vector3(0, 0, 0), Vector3(0.09, 0.09, 0.09), false, false, 3.0f);
+    
+    
     // Add Lavalamp on desk
     addObject("lavalamp", Vector3(13, 5.25, 1), Vector3(90, 0, 0), Vector3(0.3, 0.3, 0.3), false, false, 0.0f);
      addObjectWithBox("toyelephant", Vector3(1, 0, 5), Vector3(0, 90, 0), Vector3(0.012f, 0.012f, 0.012f), false, false,Vector3(1.0f, 1.0f, 1.0f));
@@ -215,10 +232,12 @@ void Level2::load() {
 
     // Add Collectibles (5 Gears - Small)
     addObject("gear", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
-    addObject("gear", Vector3(-5, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(-2, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(10, 1, 10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(-10, 1, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+     addObject("gear", Vector3(-10, 3, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+      addObject("gear", Vector3(-10, 5, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     
     // Add Target (Toy Box)
     // Increased radius from 2.0f to 5.0f so player triggers it sooner

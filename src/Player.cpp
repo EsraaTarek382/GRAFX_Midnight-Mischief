@@ -16,6 +16,16 @@ Player::Player() {
     bumpDirection = 0.0f;
     bumpOffset = Vector3(0, 0, 0);
     stumbleRotation = 0.0f;
+    isOnTrampoline = false;
+    isJumpingOnTrampoline = false;
+    isMountingTrampoline = false;
+    isDismountingTrampoline = false;
+    trampolineJumpTime = 0.0f;
+    trampolineJumpHeight = 6.0f; 
+    transitionTime = 0.0f;
+    trampolineCenter = Vector3(0, 0, 0);
+    mountStartPos = Vector3(0, 0, 0);
+    dismountTargetPos = Vector3(0, 0, 0);
 }
 
 void Player::loadModel(char* path) {
@@ -195,6 +205,72 @@ void Player::draw() {
 }
 
 void Player::update(float deltaTime) {
+    // Update mounting animation (jumping onto trampoline)
+    if (isMountingTrampoline) {
+        transitionTime += deltaTime;
+        float mountDuration = 0.8f; // Slightly longer for smoother motion
+        float t = transitionTime / mountDuration;
+        
+        if (t >= 1.0f) {
+            // Finish mounting, start bouncing
+            isMountingTrampoline = false;
+            isJumpingOnTrampoline = true;
+            trampolineJumpTime = 0.0f;
+            position.x = trampolineCenter.x;
+            position.z = trampolineCenter.z;
+            position.y = 0.0f;
+        } else {
+            // Smooth parabolic jump onto trampoline
+            float smoothT = t * t * (3.0f - 2.0f * t); // Smoothstep
+            position.x = mountStartPos.x + (trampolineCenter.x - mountStartPos.x) * smoothT;
+            position.z = mountStartPos.z + (trampolineCenter.z - mountStartPos.z) * smoothT;
+            
+            // Parabolic arc (goes up then down) - same as dismount
+            float jumpHeight = 4.5f;
+            float arc = sin(t * 3.14159f);
+            position.y = jumpHeight * arc * arc; // Squared for smoother peak
+        }
+    }
+    
+    // Update dismounting animation (jumping off trampoline)
+    if (isDismountingTrampoline) {
+        transitionTime += deltaTime;
+        float dismountDuration = 0.8f; // Match mounting duration
+        float t = transitionTime / dismountDuration;
+        
+        if (t >= 1.0f) {
+            // Finish dismounting
+            isDismountingTrampoline = false;
+            isOnTrampoline = false;
+            position = dismountTargetPos;
+            position.y = 0.0f;
+        } else {
+            // Smooth parabolic jump off trampoline
+            float smoothT = t * t * (3.0f - 2.0f * t); // Smoothstep
+            position.x = trampolineCenter.x + (dismountTargetPos.x - trampolineCenter.x) * smoothT;
+            position.z = trampolineCenter.z + (dismountTargetPos.z - trampolineCenter.z) * smoothT;
+            
+            // Parabolic arc (goes up then down) - smoother curve
+            float jumpHeight = 4.5f;
+            float arc = sin(t * 3.14159f);
+            position.y = jumpHeight * arc * arc; // Squared for smoother peak
+        }
+    }
+    
+    // Update trampoline bouncing animation
+    if (isJumpingOnTrampoline) {
+        trampolineJumpTime += deltaTime * 0.5f; // Slowed down for more realistic bouncing
+        
+        // Continuous bouncing with sine wave
+        float bouncePhase = trampolineJumpTime * 3.14159f * 2.0f;
+        float bounce = fabs(sin(bouncePhase)) * trampolineJumpHeight;
+        position.y = bounce;
+        
+        // Keep player centered on trampoline
+        position.x = trampolineCenter.x;
+        position.z = trampolineCenter.z;
+    }
+    
     // Update bump animation
     if (isBumping) {
         bumpTime += deltaTime;
@@ -240,6 +316,9 @@ void Player::move(float d, float r) {
 }
 
 void Player::moveWithCollisionCheck(float d, float r, Game* game) {
+    // Don't allow movement while on trampoline or during transitions
+    if (isJumpingOnTrampoline || isMountingTrampoline || isDismountingTrampoline) return;
+    
     // Get the next position if we were to move
     Vector3 nextPos = getNextPosition(d, r);
     
@@ -264,4 +343,34 @@ void Player::moveWithCollisionCheck(float d, float r, Game* game) {
         
         PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
     }
+}
+
+void Player::startTrampolineJump(const Vector3& trampolinePos) {
+    isOnTrampoline = true;
+    isMountingTrampoline = true;
+    isJumpingOnTrampoline = false; // Don't start bouncing yet
+    transitionTime = 0.0f;
+    trampolineCenter = trampolinePos;
+    mountStartPos = position; // Save current position as starting point
+}
+
+void Player::exitTrampoline() {
+    isJumpingOnTrampoline = false;
+    isDismountingTrampoline = true;
+    transitionTime = 0.0f;
+    
+    // Calculate landing position (jump forward)
+    float rad = rotation * PI / 180.0;
+    float exitDistance = 6.0f;
+    
+    dismountTargetPos.x = trampolineCenter.x + exitDistance * sin(rad);
+    dismountTargetPos.z = trampolineCenter.z + exitDistance * cos(rad);
+    dismountTargetPos.y = 0.0f;
+}
+
+bool Player::isNearTrampoline(const Vector3& trampolinePos) const {
+    float dx = position.x - trampolinePos.x;
+    float dz = position.z - trampolinePos.z;
+    float distance = sqrt(dx * dx + dz * dz);
+    return distance < 5.0f; // Within 5 units of the trampoline
 }
