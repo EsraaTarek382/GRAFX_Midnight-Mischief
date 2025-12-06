@@ -193,7 +193,9 @@ void Game::render() {
     }
 
     // Draw Player
-    player.draw();
+    if (camera.mode == THIRD_PERSON) {
+        player.draw();
+    }
 
     // Draw Score (HUD)
     renderScore();
@@ -580,7 +582,7 @@ void Game::handleMouseMove(int x, int y) {
     float sensitivity = 0.2f;
     
     // Update Player Rotation (Yaw)
-    player.rotation += dx * sensitivity; 
+    player.rotation -= dx * sensitivity; 
     
     // Update Camera Pitch
     camera.pitch -= dy * sensitivity;
