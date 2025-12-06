@@ -38,7 +38,7 @@ void Player::setMaterialTexture(int objectIndex, GLTexture& texture) {
 
 void Player::draw() {
     glPushMatrix();
-    glTranslatef(position.x, position.y, position.z);
+    glTranslatef(position.x, position.y + 0.5f, position.z); // Lift player up so feet are on ground
     glRotatef(rotation, 0, 1, 0);
     glRotatef(pitch, 1, 0, 0);
     
