@@ -67,6 +67,42 @@ void Level::draw() {
             }
         }
         glPopMatrix();
+
+        // DEBUG: Draw collision box wireframe
+        // if (obj.collisionType == COLLISION_BOX && obj.boxSize.x > 0) {
+        //     glPushMatrix();
+        //     glTranslatef(obj.position.x, obj.position.y + obj.boxSize.y, obj.position.z);
+            
+        //     glDisable(GL_LIGHTING);
+        //     glDisable(GL_TEXTURE_2D);
+        //     glColor3f(1.0f, 0.0f, 0.0f); // Red wireframe
+        //     glLineWidth(2.0f);
+            
+        //     float x = obj.boxSize.x;
+        //     float y = obj.boxSize.y;
+        //     float z = obj.boxSize.z;
+            
+        //     glBegin(GL_LINES);
+        //     // Bottom face
+        //     glVertex3f(-x, -y, -z); glVertex3f(x, -y, -z);
+        //     glVertex3f(x, -y, -z); glVertex3f(x, -y, z);
+        //     glVertex3f(x, -y, z); glVertex3f(-x, -y, z);
+        //     glVertex3f(-x, -y, z); glVertex3f(-x, -y, -z);
+        //     // Top face
+        //     glVertex3f(-x, y, -z); glVertex3f(x, y, -z);
+        //     glVertex3f(x, y, -z); glVertex3f(x, y, z);
+        //     glVertex3f(x, y, z); glVertex3f(-x, y, z);
+        //     glVertex3f(-x, y, z); glVertex3f(-x, y, -z);
+        //     // Vertical edges
+        //     glVertex3f(-x, -y, -z); glVertex3f(-x, y, -z);
+        //     glVertex3f(x, -y, -z); glVertex3f(x, y, -z);
+        //     glVertex3f(x, -y, z); glVertex3f(x, y, z);
+        //     glVertex3f(-x, -y, z); glVertex3f(-x, y, z);
+        //     glEnd();
+            
+        //     glEnable(GL_LIGHTING);
+        //     glPopMatrix();
+        // }
     }
 }
 

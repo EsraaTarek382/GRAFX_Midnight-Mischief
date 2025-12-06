@@ -125,8 +125,8 @@ void Level2::load() {
 }
 
     // Add Obstacles (Furniture scaled up)
-    addObjectWithBox("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, Vector3(6.5f, 3.0f, 12.0f));
-    addObjectWithBox("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, Vector3(3.0f, 6.0f, 8.0f));
+    addObjectWithBox("bed", Vector3(-30, 0, -37), Vector3(0, 0, 0), Vector3(0.03, 0.03, 0.03), false, false, Vector3(7.5f, 3.0f, 12.0f));
+    addObjectWithBox("desk", Vector3(15, 0, 0), Vector3(0, 0, 0), Vector3(10, 10, 10), false, false, Vector3(3.5f, 6.0f, 8.0f));
     addObjectWithBox("toy", Vector3(-10, 5, 10), Vector3(0, 0, 0), Vector3(1, 1, 2), false, false, Vector3(6.0f, 6.0f, 0.5f));
     addObject("carpet", Vector3(0, 0.1, 0), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, false, 0.0f);
 
