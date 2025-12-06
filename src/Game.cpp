@@ -176,16 +176,13 @@ void Game::render() {
         camera.look();
     }
 
-    // Update Light Position (Lava Lamp Animation)
-    // Light rotates around the center
-    float lightX = 10.0f * sin(lightAngle);
-    float lightZ = 10.0f * cos(lightAngle);
-    GLfloat light_position[] = { lightX, 10.0f, lightZ, 1.0f };
+    // Update Light Position (Static)
+    // Fixed light position for consistent illumination
+    GLfloat light_position[] = { 10.0f, 10.0f, 10.0f, 1.0f };
     glLightfv(GL_LIGHT0, GL_POSITION, light_position);
 
-    // Change Light Color Intensity (Lava Lamp Effect)
-    float intensity = (sin(lightAngle) + 1.0f) / 2.0f; // 0.0 to 1.0
-    GLfloat diffuse[] = { intensity, 0.5f, 1.0f - intensity, 1.0f }; // Shift between Red and Blue
+    // Static White Light
+    GLfloat diffuse[] = { 1.0f, 1.0f, 1.0f, 1.0f }; // White light
     glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
 
     // Draw Level
@@ -291,10 +288,6 @@ void Game::update() {
     if (currentLevel) {
         currentLevel->update();
     }
-    
-    // Animate Light
-    lightAngle += 0.01f;
-    if (lightAngle > 360) lightAngle -= 360;
 
     // Update Timer
     timeLeft -= 0.016f; // Approx 60 FPS
