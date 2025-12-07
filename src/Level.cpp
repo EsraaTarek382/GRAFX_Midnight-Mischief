@@ -54,8 +54,10 @@ void Level::draw() {
             glColor3f(1.0f, 1.0f, 1.0f);
             models[obj.modelKey]->Draw();
         } else {
-            // Fallback
-            if (obj.isCollectible) {
+            // Fallback - skip for debug collision objects
+            if (obj.modelKey.find("kitchen_collision_") != std::string::npos) {
+                // Don't render anything - wireframe is drawn in Level1::draw()
+            } else if (obj.isCollectible) {
                 glColor3f(1.0f, 1.0f, 0.0f); // Yellow Collectible
                 glutSolidSphere(0.5, 10, 10);
             } else if (obj.isTarget) {

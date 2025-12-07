@@ -245,40 +245,99 @@ void Level1::load()
         }
     }
 
+    // Load Kitchen Model (Open Kitchen in Living Room)
+    loadModel("kitchen", "assets/models/kitchen/Kitchen.3ds");
+
+    // Debug: Print kitchen material names to find required textures
+    if (models.find("kitchen") != models.end())
+    {
+        Model_3DS *kitchen = models["kitchen"];
+        std::cout << "========================================" << std::endl;
+        std::cout << "Kitchen Model Debug Info:" << std::endl;
+        std::cout << "Number of Materials: " << kitchen->numMaterials << std::endl;
+        std::cout << "Number of Objects: " << kitchen->numObjects << std::endl;
+        std::cout << "----------------------------------------" << std::endl;
+        
+        for (int i = 0; i < kitchen->numMaterials; i++)
+        {
+            std::string matName = kitchen->Materials[i].name;
+            std::cout << "Material [" << i << "]: " << matName << std::endl;
+            std::cout << "  - Has texture: " << (kitchen->Materials[i].textured ? "Yes" : "No") << std::endl;
+        }
+        
+        std::cout << "----------------------------------------" << std::endl;
+        for (int i = 0; i < kitchen->numObjects; i++)
+        {
+            std::cout << "Object [" << i << "]: " << kitchen->Objects[i].name << std::endl;
+        }
+        std::cout << "========================================" << std::endl;
+    }
+
+    // Apply texture to kitchen model
+    if (models.find("kitchen") != models.end())
+    {
+        Model_3DS *kitchen = models["kitchen"];
+        GLTexture tex_kitchen;
+        tex_kitchen.Load("assets/textures/kitchen.bmp");
+        for (int i = 0; i < kitchen->numMaterials; i++)
+        {
+            kitchen->Materials[i].tex = tex_kitchen;
+            kitchen->Materials[i].textured = true;
+        }
+    }
+
     // Add Obstacles (Furniture scaled up to look huge)
     // Sofa 1 (L-shaped) - Using box collision for better accuracy
-    // Position at (0, 0, -5), approximate L-shape with box: 3.5*10 units
     addObjectWithBox("sofa", Vector3(0, 0, -5), Vector3(0, 0, 0), Vector3(2, 2, 2), false, false, Vector3(3.5f, 2.0f, 10.0f));
 
     // Sofa 2 (L-shaped, rotated 270 degrees) - Using box collision
-    // Position at (15, 0, -18), approximate L-shape with box:  10*3.5 units
     addObjectWithBox("sofa", Vector3(15, 0, -18), Vector3(0, 270, 0), Vector3(2, 2, 2), false, false, Vector3(10.0f, 2.0f, 3.5f));
 
     // Table - Using box collision for rectangular shape
-    // Large table scaled 8x, approximate box: 2*2 units
     addObjectWithBox("table", Vector3(13, 0, 1), Vector3(0, 90, 0), Vector3(8, 8, 8), false, false, Vector3(2.0f, 4.0f, 2.0f));
 
-       // Add Lavalamp on table (rotated 90 degrees on Z to stand upright)
-    addObject("lavalamp", Vector3(13, 5.25, 1), Vector3(90, 0, 0), Vector3(0.3, 0.3, 0.3), false, false, 0.0f);
+    // Add Lavalamp on table
+    addObject("lavalamp", Vector3(13, 5.25f, 1), Vector3(90, 0, 0), Vector3(0.3f, 0.3f, 0.3f), false, false, 0.0f);
 
-    // Chair - Keep circle collision since it's roughly circular
-    addObject("chair", Vector3(-10, 0, 5), Vector3(0, 45, 0), Vector3(1.5, 1.5, 1.5), false, false, 1.0f);
+    // Dining Table with Four Chairs - All obstacles
+    addObjectWithBox("table", Vector3(-10, 0, 5), Vector3(0, 0, 0), Vector3(8, 8, 8), false, false, Vector3(2.0f, 4.0f, 2.0f));
+    
+    // Chair 1 - Front of table
+    addObject("chair", Vector3(-10, 0, 9), Vector3(0, 180, 0), Vector3(1.5f, 1.5f, 1.5f), false, false, 1.0f);
+    
+    // Chair 2 - Back of table
+    addObject("chair", Vector3(-10, 0, 1), Vector3(0, 0, 0), Vector3(1.5f, 1.5f, 1.5f), false, false, 1.0f);
+    
+    // Chair 3 - Left of table
+    addObject("chair", Vector3(-14, 0, 5), Vector3(0, 90, 0), Vector3(1.5f, 1.5f, 1.5f), false, false, 1.0f);
+    
+    // Chair 4 - Right of table
+    addObject("chair", Vector3(-6, 0, 5), Vector3(0, 270, 0), Vector3(1.5f, 1.5f, 1.5f), false, false, 1.0f);
+
+    // Open Kitchen - Visual only (no collision)
+    addObject("kitchen", Vector3(-35, 0, -10), Vector3(0, 270, 0), Vector3(5, 5, 5), false, false, 0.0f);
+
+    // DEBUG: Kitchen collision boxes - adjust these positions manually
+    // Box 1 (RED wireframe) - Kitchen counter area
+    addObjectWithBox("kitchen_collision_1", Vector3(-47, 0, -11), Vector3(0, 90, 0), Vector3(1, 1, 1), false, false, Vector3(5.0f, 14.0f, 36.0f));
+    // Box 2 (BLUE wireframe) - Kitchen cabinet area  
+    addObjectWithBox("kitchen_collision_2", Vector3(-26, 0, -9), Vector3(0, 90, 0), Vector3(1, 1, 1), false, false, Vector3(3.0f, 10.0f, 6.0f));
 
     // Add Collectibles (5 Batteries - Small)
-    addObject("battery", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
-    addObject("battery", Vector3(-5, 1, -5), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
-    addObject("battery", Vector3(15, 1, 10), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
-    addObject("battery", Vector3(-15, 1, -10), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
-    addObject("battery", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.1, 0.1, 0.1), true, false, 1.0f);
+    addObject("battery", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.1f, 0.1f, 0.1f), true, false, 1.0f);
+    addObject("battery", Vector3(-5, 1, -5), Vector3(0, 0, 0), Vector3(0.1f, 0.1f, 0.1f), true, false, 1.0f);
+    addObject("battery", Vector3(15, 1, 10), Vector3(0, 0, 0), Vector3(0.1f, 0.1f, 0.1f), true, false, 1.0f);
+    addObject("battery", Vector3(-15, 1, -10), Vector3(0, 0, 0), Vector3(0.1f, 0.1f, 0.1f), true, false, 1.0f);
+    addObject("battery", Vector3(-36, 1, -10), Vector3(0, 0, 0), Vector3(0.1f, 0.1f, 0.1f), true, false, 1.0f); // Between kitchen obstacles
 
-    // Add Key (Collectible now, not immediate target)
-    addObject("key", Vector3(0, 1, -20), Vector3(0, 0, 0), Vector3(0.5, 0.5, 0.5), true, false, 1.0f);
+    // Add Key (Collectible)
+    addObject("key", Vector3(0, 1, -20), Vector3(0, 0, 0), Vector3(0.5f, 0.5f, 0.5f), true, false, 1.0f);
 
     // Add Door Mat (Visual only - no collision)
-    addObject("doorMat", Vector3(1, 0.1, -45), Vector3(0, 0, 0), Vector3(0.05, 0.05, 0.05), false, false, 0.0f);
+    addObject("doorMat", Vector3(1, 0.1f, -45), Vector3(0, 0, 0), Vector3(0.05f, 0.05f, 0.05f), false, false, 0.0f);
 
     // Add Carpet Model under furniture
-    addObject("carpet", Vector3(11, 0.1, -5), Vector3(0, 180, 0), Vector3(0.2, 0.3, 0.2), false, false, 0.0f);
+    addObject("carpet", Vector3(11, 0.1f, -5), Vector3(0, 180, 0), Vector3(0.2f, 0.3f, 0.2f), false, false, 0.0f);
 
     // Add Door Model - THIS IS THE TRIGGER
     addObjectWithBox("door", Vector3(0, 0, -54), Vector3(0, 0, 0), Vector3(3, 3, 3), false, false, Vector3(4.5f, 6.0f, 4.0f));
@@ -322,7 +381,6 @@ void Level1::draw()
     glLightf(GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 0.01f);
     
     Level::draw();
-    // Door is now drawn as part of the objects list
 }
 
 void Level1::update()
