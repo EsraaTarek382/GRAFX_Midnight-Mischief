@@ -202,6 +202,7 @@ void Game::render() {
 
     // Draw Score (HUD)
     renderScore();
+    renderCollectibles();
     renderTimer();
 
     if (gameOver) {
@@ -563,6 +564,130 @@ void Game::renderTimer() {
     glMatrixMode(GL_MODELVIEW);
 
     glEnable(GL_LIGHTING);
+}
+
+void Game::renderCollectibles() {
+    if (!currentLevel) return;
+    
+    int collected = getCollectedCount();
+    int total = getTotalCollectibles();
+    
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_DEPTH_TEST);
+
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0, width, 0, height);
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    // Draw collectible icon (simple shape based on level)
+    float iconX = 10.0f;
+    float iconY = height - 50.0f;
+    float iconSize = 12.0f;
+    
+    // Draw icon background circle
+    glColor3f(0.3f, 0.3f, 0.3f);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2f(iconX + iconSize, iconY);
+    for (int i = 0; i <= 12; i++) {
+        float angle = i * 2.0f * 3.14159f / 12.0f;
+        glVertex2f(iconX + iconSize + cos(angle) * iconSize, iconY + sin(angle) * iconSize);
+    }
+    glEnd();
+    
+    // Determine collectible type based on current level
+    bool isLevel1 = !level1Complete;
+    
+    if (isLevel1) {
+        // Battery icon - Yellow/Green cylinder shape
+        glColor3f(0.2f, 0.8f, 0.2f); // Green battery
+        glBegin(GL_QUADS);
+        // Battery body
+        glVertex2f(iconX + 5, iconY - 8);
+        glVertex2f(iconX + 19, iconY - 8);
+        glVertex2f(iconX + 19, iconY + 8);
+        glVertex2f(iconX + 5, iconY + 8);
+        glEnd();
+        // Battery top
+        glColor3f(0.9f, 0.9f, 0.0f); // Yellow top
+        glBegin(GL_QUADS);
+        glVertex2f(iconX + 8, iconY + 8);
+        glVertex2f(iconX + 16, iconY + 8);
+        glVertex2f(iconX + 16, iconY + 12);
+        glVertex2f(iconX + 8, iconY + 12);
+        glEnd();
+    } else {
+        // Gear icon - Orange/Gold gear shape
+        glColor3f(1.0f, 0.7f, 0.0f); // Gold gear
+        // Draw gear teeth
+        for (int i = 0; i < 8; i++) {
+            float angle = i * 2.0f * 3.14159f / 8.0f;
+            float x1 = iconX + iconSize + cos(angle) * 6.0f;
+            float y1 = iconY + sin(angle) * 6.0f;
+            float x2 = iconX + iconSize + cos(angle) * 11.0f;
+            float y2 = iconY + sin(angle) * 11.0f;
+            glBegin(GL_LINES);
+            glVertex2f(x1, y1);
+            glVertex2f(x2, y2);
+            glEnd();
+        }
+        // Center circle
+        glBegin(GL_TRIANGLE_FAN);
+        glVertex2f(iconX + iconSize, iconY);
+        for (int i = 0; i <= 12; i++) {
+            float angle = i * 2.0f * 3.14159f / 12.0f;
+            glVertex2f(iconX + iconSize + cos(angle) * 6.0f, iconY + sin(angle) * 6.0f);
+        }
+        glEnd();
+    }
+    
+    // Draw collectible count text
+    glColor3f(1.0f, 1.0f, 0.0f); // Yellow text
+    glRasterPos2i(35, (int)(iconY - 5));
+    
+    std::string collectStr = std::to_string(collected) + "/" + std::to_string(total);
+    for (char c : collectStr) {
+        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+    }
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+}
+
+int Game::getCollectedCount() {
+    if (!currentLevel) return 0;
+    
+    int collected = 0;
+    for (const auto& obj : currentLevel->objects) {
+        // Count inactive collectibles (they were collected)
+        if (obj.isCollectible && !obj.isActive && obj.modelKey != "key") {
+            collected++;
+        }
+    }
+    return collected;
+}
+
+int Game::getTotalCollectibles() {
+    if (!currentLevel) return 0;
+    
+    int total = 0;
+    for (const auto& obj : currentLevel->objects) {
+        // Count all collectibles except key
+        if (obj.isCollectible && obj.modelKey != "key") {
+            total++;
+        }
+    }
+    return total;
 }
 
 void Game::handleInput(unsigned char key, int x, int y) {

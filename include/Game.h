@@ -47,6 +47,11 @@ public:
     void checkCollisions();
     void renderScore();
     void renderTimer();
+    void renderCollectibles(); // Render collectible counter with icon
     void switchLevel();
     bool checkCollisionAtPosition(const Vector3& pos); // Check if position collides with obstacles
+    
+    // Collectible tracking
+    int getCollectedCount();
+    int getTotalCollectibles();
 };
