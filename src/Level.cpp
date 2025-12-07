@@ -180,3 +180,23 @@ void Level::renderWalls() {
 
     glEnable(GL_LIGHTING);
 }
+
+void Level::renderCeiling() {
+    glDisable(GL_LIGHTING);
+    glColor3f(1.0, 1.0, 1.0);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, ceilingTex.texture[0]);
+
+    // Ceiling at y=20 (same height as wall tops)
+    glPushMatrix();
+    glBegin(GL_QUADS);
+    glNormal3f(0, -1, 0); // Normal pointing down into the room
+    glTexCoord2f(0, 0); glVertex3f(-50, 20, 50);
+    glTexCoord2f(10, 0); glVertex3f(50, 20, 50);
+    glTexCoord2f(10, 10); glVertex3f(50, 20, -50);
+    glTexCoord2f(0, 10); glVertex3f(-50, 20, -50);
+    glEnd();
+    glPopMatrix();
+
+    glEnable(GL_LIGHTING);
+}

@@ -191,6 +191,7 @@ void Game::render() {
     if (currentLevel) {
         currentLevel->renderGround();
         currentLevel->renderWalls();
+        currentLevel->renderCeiling();
         currentLevel->draw();
     }
 

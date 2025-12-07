@@ -30,6 +30,7 @@ public:
     std::vector<GameObject> objects;
     GLTexture groundTex;
     GLTexture wallTex;
+    GLTexture ceilingTex;
     bool isDoorOpen; // Track if door is open
     
     virtual void load() = 0;
@@ -38,6 +39,7 @@ public:
     
     void renderGround();
     void renderWalls();
+    void renderCeiling();
     void loadModel(std::string key, char* path);
     void addObject(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, float radius);
     void addObjectWithBox(std::string modelKey, Vector3 pos, Vector3 rot, Vector3 scale, bool collectible, bool target, Vector3 boxSize);

@@ -8,7 +8,8 @@ void Level1::load()
     
     // Load Textures
     groundTex.Load("assets/textures/bedroom_floor.bmp");
-    wallTex.Load("assets/textures/wall_living.bmp");
+    wallTex.Load("assets/textures/livingRoomWall.bmp");
+    ceilingTex.Load("assets/textures/livingRoomWall.bmp"); // Using wall texture for ceiling
 
     // Load Models
     loadModel("sofa", "assets/models/living_room/sofa.3ds");
@@ -21,7 +22,6 @@ void Level1::load()
         tex_s3.Load("assets/textures/fabric.bmp");
         for (int i = 0; i < sofa->numMaterials; i++)
         {
-            std::string matName = sofa->Materials[i].name;
             sofa->Materials[i].tex = tex_s3;
             sofa->Materials[i].textured = true;
         }
@@ -247,31 +247,6 @@ void Level1::load()
 
     // Load Kitchen Model (Open Kitchen in Living Room)
     loadModel("kitchen", "assets/models/kitchen/Kitchen.3ds");
-
-    // Debug: Print kitchen material names to find required textures
-    if (models.find("kitchen") != models.end())
-    {
-        Model_3DS *kitchen = models["kitchen"];
-        std::cout << "========================================" << std::endl;
-        std::cout << "Kitchen Model Debug Info:" << std::endl;
-        std::cout << "Number of Materials: " << kitchen->numMaterials << std::endl;
-        std::cout << "Number of Objects: " << kitchen->numObjects << std::endl;
-        std::cout << "----------------------------------------" << std::endl;
-        
-        for (int i = 0; i < kitchen->numMaterials; i++)
-        {
-            std::string matName = kitchen->Materials[i].name;
-            std::cout << "Material [" << i << "]: " << matName << std::endl;
-            std::cout << "  - Has texture: " << (kitchen->Materials[i].textured ? "Yes" : "No") << std::endl;
-        }
-        
-        std::cout << "----------------------------------------" << std::endl;
-        for (int i = 0; i < kitchen->numObjects; i++)
-        {
-            std::cout << "Object [" << i << "]: " << kitchen->Objects[i].name << std::endl;
-        }
-        std::cout << "========================================" << std::endl;
-    }
 
     // Apply texture to kitchen model
     if (models.find("kitchen") != models.end())

@@ -7,7 +7,8 @@ void Level2::load() {
     
     // Load Textures
     groundTex.Load("assets/textures/bedroom_floor.bmp");
-    wallTex.Load("assets/textures/wall_bedroom.bmp");
+    wallTex.Load("assets/textures/kidsBedroomWall.bmp");
+    ceilingTex.Load("assets/textures/kidsBedroomWall.bmp"); // Using wall texture for ceiling
 
     // Load Models
     loadModel("bed", "assets/models/bedroom/bed.3ds");
