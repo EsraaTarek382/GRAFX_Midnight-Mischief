@@ -26,6 +26,12 @@ Player::Player() {
     trampolineCenter = Vector3(0, 0, 0);
     mountStartPos = Vector3(0, 0, 0);
     dismountTargetPos = Vector3(0, 0, 0);
+    
+    // Walking animation
+    isWalking = false;
+    walkAnimTime = 0.0f;
+    limbSwingAngle = 0.0f;
+    walkBounce = 0.0f;
 }
 
 void Player::loadModel(char* path) {
@@ -54,7 +60,9 @@ void Player::setMaterialTexture(int objectIndex, GLTexture& texture) {
 void Player::draw() {
     glPushMatrix();
     
-    glTranslatef(position.x + bumpOffset.x, position.y + 0.5f + bumpOffset.y, position.z + bumpOffset.z);
+    // Apply cartoon bounce during walking
+    float bounceY = walkBounce;
+    glTranslatef(position.x + bumpOffset.x, position.y + 0.5f + bumpOffset.y + bounceY, position.z + bumpOffset.z);
     glRotatef(rotation, 0, 1, 0);
     glRotatef(pitch, 1, 0, 0);
     
@@ -69,128 +77,189 @@ void Player::draw() {
     glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
 
     // --- Robot Torso ---
-    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
+    glColor3f(0.15f, 0.55f, 0.65f); // Darker Teal base
     glPushMatrix();
     glTranslatef(0.0f, 0.8f, 0.0f);
     glScalef(0.8f, 1.0f, 0.5f);
     glutSolidCube(1.0);
     glPopMatrix();
 
-    // Chest Detail (White Panel)
-    glColor3f(0.9f, 0.9f, 0.9f);
+    // Chest Detail (White Panel with glow effect)
+    glColor3f(0.95f, 0.95f, 1.0f);
     glPushMatrix();
-    glTranslatef(0.0f, 0.8f, 0.26f); // Slightly in front of torso
+    glTranslatef(0.0f, 0.8f, 0.26f);
     glScalef(0.6f, 0.6f, 0.05f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    
+    // Chest light (cyan glow)
+    glColor3f(0.3f, 0.9f, 1.0f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.8f, 0.29f);
+    glutSolidSphere(0.12, 12, 12);
+    glPopMatrix();
+    
+    // Belt detail
+    glColor3f(0.6f, 0.6f, 0.6f);
+    glPushMatrix();
+    glTranslatef(0.0f, 0.35f, 0.0f);
+    glScalef(0.85f, 0.1f, 0.55f);
+    glutSolidCube(1.0);
+    glPopMatrix();
+    
+    // Belt buckle
+    glColor3f(1.0f, 0.8f, 0.0f); // Gold
+    glPushMatrix();
+    glTranslatef(0.0f, 0.35f, 0.28f);
+    glScalef(0.15f, 0.12f, 0.05f);
     glutSolidCube(1.0);
     glPopMatrix();
 
     // --- Robot Head ---
     glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
     glPushMatrix();
-    glTranslatef(0.0f, 1.65f, 0.0f); // On top of torso
+    glTranslatef(0.0f, 1.65f, 0.0f);
     glScalef(0.6f, 0.6f, 0.5f);
     glutSolidCube(1.0);
     glPopMatrix();
-
-    // Eyes (Yellow)
-    glColor3f(1.0f, 1.0f, 0.0f);
-    // Left Eye
+    
+    // Face visor (dark)
+    glColor3f(0.1f, 0.1f, 0.15f);
     glPushMatrix();
-    glTranslatef(-0.15f, 1.7f, 0.26f);
-    glutSolidSphere(0.1, 10, 10);
-    glPopMatrix();
-    // Right Eye
-    glPushMatrix();
-    glTranslatef(0.15f, 1.7f, 0.26f);
-    glutSolidSphere(0.1, 10, 10);
+    glTranslatef(0.0f, 1.65f, 0.26f);
+    glScalef(0.5f, 0.3f, 0.02f);
+    glutSolidCube(1.0);
     glPopMatrix();
 
-    // Ears (Red)
-    glColor3f(0.8f, 0.1f, 0.1f);
-    // Left Ear
+    // Eyes (Bright Yellow/Orange glow)
+    glColor3f(1.0f, 0.9f, 0.2f);
+    glPushMatrix();
+    glTranslatef(-0.12f, 1.68f, 0.27f);
+    glutSolidSphere(0.08, 10, 10);
+    glPopMatrix();
+    glPushMatrix();
+    glTranslatef(0.12f, 1.68f, 0.27f);
+    glutSolidSphere(0.08, 10, 10);
+    glPopMatrix();
+
+    // Ears (Red sensors)
+    glColor3f(0.9f, 0.15f, 0.15f);
     glPushMatrix();
     glTranslatef(-0.35f, 1.65f, 0.0f);
-    glScalef(0.1f, 0.3f, 0.3f);
+    glScalef(0.1f, 0.25f, 0.25f);
     glutSolidSphere(1.0, 10, 10);
     glPopMatrix();
-    // Right Ear
     glPushMatrix();
     glTranslatef(0.35f, 1.65f, 0.0f);
-    glScalef(0.1f, 0.3f, 0.3f);
+    glScalef(0.1f, 0.25f, 0.25f);
     glutSolidSphere(1.0, 10, 10);
     glPopMatrix();
 
-    // Antenna (Red Tip)
-    glColor3f(0.7f, 0.7f, 0.7f); // Grey stick
+    // Antenna
+    glColor3f(0.7f, 0.7f, 0.7f);
     glPushMatrix();
     glTranslatef(0.0f, 2.0f, 0.0f);
     glScalef(0.05f, 0.3f, 0.05f);
     glutSolidCube(1.0);
     glPopMatrix();
-    glColor3f(0.8f, 0.1f, 0.1f); // Red Tip
+    glColor3f(1.0f, 0.2f, 0.2f); // Bright red tip
     glPushMatrix();
     glTranslatef(0.0f, 2.2f, 0.0f);
     glutSolidSphere(0.1, 10, 10);
     glPopMatrix();
 
-    // --- Arms ---
-    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
-    // Left Arm
+    // --- Animated Arms ---
+    glColor3f(0.2f, 0.6f, 0.7f);
+    
+    // Left Arm (swings with walking)
     glPushMatrix();
-    glTranslatef(-0.55f, 1.0f, 0.0f);
-    glScalef(0.25f, 0.8f, 0.25f);
+    glTranslatef(-0.55f, 1.3f, 0.0f); // Shoulder pivot
+    glRotatef(limbSwingAngle, 1, 0, 0); // Swing forward/back
+    glTranslatef(0.0f, -0.3f, 0.0f); // Offset to arm center
+    glScalef(0.25f, 0.7f, 0.25f);
     glutSolidCube(1.0);
     glPopMatrix();
-    // Right Arm
+    
+    // Left Hand
+    glColor3f(0.9f, 0.75f, 0.6f); // Skin tone
     glPushMatrix();
-    glTranslatef(0.55f, 1.0f, 0.0f);
-    glScalef(0.25f, 0.8f, 0.25f);
+    glTranslatef(-0.55f, 1.3f, 0.0f);
+    glRotatef(limbSwingAngle, 1, 0, 0);
+    glTranslatef(0.0f, -0.7f, 0.0f);
+    glutSolidSphere(0.12, 8, 8);
+    glPopMatrix();
+    
+    // Right Arm (opposite swing)
+    glColor3f(0.2f, 0.6f, 0.7f);
+    glPushMatrix();
+    glTranslatef(0.55f, 1.3f, 0.0f);
+    glRotatef(-limbSwingAngle, 1, 0, 0); // Opposite direction
+    glTranslatef(0.0f, -0.3f, 0.0f);
+    glScalef(0.25f, 0.7f, 0.25f);
     glutSolidCube(1.0);
+    glPopMatrix();
+    
+    // Right Hand
+    glColor3f(0.9f, 0.75f, 0.6f);
+    glPushMatrix();
+    glTranslatef(0.55f, 1.3f, 0.0f);
+    glRotatef(-limbSwingAngle, 1, 0, 0);
+    glTranslatef(0.0f, -0.7f, 0.0f);
+    glutSolidSphere(0.12, 8, 8);
     glPopMatrix();
 
     // --- Key (If Collected) ---
     if (hasKey) {
         glPushMatrix();
-        // Position relative to Right Arm/Hand
-        // Arm is at x=0.55, y=1.0. Hand is roughly at y=0.6 (bottom of arm)
-        glTranslatef(0.6f, 0.8f, 0.4f); // Slightly forward and to the side
-        glRotatef(90, 0, 1, 0); // Rotate to face forward
-        glRotatef(45, 0, 0, 1); // Tilt slightly
-        glScalef(0.3f, 0.3f, 0.3f); // Scale down key
-        
-        // Draw Key Model
-        glColor3f(1.0f, 1.0f, 1.0f); // Reset color for texture
+        glTranslatef(0.55f, 1.3f, 0.0f);
+        glRotatef(-limbSwingAngle, 1, 0, 0);
+        glTranslatef(0.1f, -0.5f, 0.3f);
+        glRotatef(90, 0, 1, 0);
+        glRotatef(45, 0, 0, 1);
+        glScalef(0.3f, 0.3f, 0.3f);
+        glColor3f(1.0f, 1.0f, 1.0f);
         keyModel.Draw();
-        
         glPopMatrix();
     }
 
-    // --- Legs ---
-    glColor3f(0.2f, 0.6f, 0.7f); // Teal/Blue
-    // Left Leg
+    // --- Animated Legs ---
+    glColor3f(0.15f, 0.5f, 0.6f); // Slightly darker teal
+    
+    // Left Leg (opposite swing to left arm)
     glPushMatrix();
-    glTranslatef(-0.25f, 0.0f, 0.0f); // Lower down
-    glScalef(0.25f, 0.8f, 0.3f);
+    glTranslatef(-0.25f, 0.35f, 0.0f); // Hip pivot
+    glRotatef(-limbSwingAngle, 1, 0, 0); // Opposite to left arm
+    glTranslatef(0.0f, -0.35f, 0.0f);
+    glScalef(0.25f, 0.7f, 0.3f);
     glutSolidCube(1.0);
     glPopMatrix();
-    // Right Leg
+    
+    // Right Leg (opposite swing to right arm)
     glPushMatrix();
-    glTranslatef(0.25f, 0.0f, 0.0f);
-    glScalef(0.25f, 0.8f, 0.3f);
+    glTranslatef(0.25f, 0.35f, 0.0f);
+    glRotatef(limbSwingAngle, 1, 0, 0); // Opposite to right arm
+    glTranslatef(0.0f, -0.35f, 0.0f);
+    glScalef(0.25f, 0.7f, 0.3f);
     glutSolidCube(1.0);
     glPopMatrix();
 
     // --- Feet (Red Boots) ---
-    glColor3f(0.8f, 0.1f, 0.1f);
-    // Left Foot
+    glColor3f(0.9f, 0.15f, 0.15f);
+    
+    // Left Foot (follows leg rotation)
     glPushMatrix();
-    glTranslatef(-0.25f, -0.4f, 0.1f);
+    glTranslatef(-0.25f, 0.35f, 0.0f);
+    glRotatef(-limbSwingAngle, 1, 0, 0);
+    glTranslatef(0.0f, -0.75f, 0.1f);
     glScalef(0.3f, 0.2f, 0.5f);
     glutSolidCube(1.0);
     glPopMatrix();
+    
     // Right Foot
     glPushMatrix();
-    glTranslatef(0.25f, -0.4f, 0.1f);
+    glTranslatef(0.25f, 0.35f, 0.0f);
+    glRotatef(limbSwingAngle, 1, 0, 0);
+    glTranslatef(0.0f, -0.75f, 0.1f);
     glScalef(0.3f, 0.2f, 0.5f);
     glutSolidCube(1.0);
     glPopMatrix();
@@ -199,7 +268,7 @@ void Player::draw() {
     glDisable(GL_TEXTURE_GEN_S);
     glDisable(GL_TEXTURE_GEN_T);
 
-    glColor3f(1.0f, 1.0f, 1.0f); // Reset color
+    glColor3f(1.0f, 1.0f, 1.0f);
 
     glPopMatrix();
 }
@@ -275,7 +344,7 @@ void Player::update(float deltaTime) {
     if (isBumping) {
         bumpTime += deltaTime;
         
-        float duration = 0.2f; // Faster - reduced from 0.6f
+        float duration = 0.2f;
         float t = bumpTime / duration;
         
         if (t >= 1.0f) {
@@ -284,14 +353,34 @@ void Player::update(float deltaTime) {
             bumpOffset = Vector3(0, 0, 0);
             stumbleRotation = 0.0f;
         } else {
-            // Simple pushback with smooth return
-            // Ease-out cubic for natural deceleration
             float pushback = 0.5f * (1.0f - pow(t, 3));
-            
             bumpOffset.x = -pushback * cos(bumpDirection);
             bumpOffset.z = -pushback * sin(bumpDirection);
             bumpOffset.y = 0.0f;
             stumbleRotation = 0.0f;
+        }
+    }
+    
+    // Walking animation - CARTOON STYLE!
+    if (isWalking) {
+        walkAnimTime += deltaTime * 18.0f; // Fast frantic toy robot speed
+        
+        // Exaggerated limb swing (±55 degrees) with snappy easing
+        float rawSwing = sin(walkAnimTime);
+        float snappySwing = rawSwing * fabs(rawSwing); // Sharper at peaks
+        limbSwingAngle = snappySwing * 55.0f;
+        
+        // Bouncy vertical hop (double frequency for that wind-up toy feel)
+        walkBounce = fabs(sin(walkAnimTime * 2.0f)) * 0.15f;
+        
+        isWalking = false; // Reset each frame, set again if moving
+    } else {
+        // Quickly snap back to neutral pose (toy-like abrupt stop)
+        limbSwingAngle *= 0.7f;
+        walkBounce *= 0.7f;
+        if (fabs(limbSwingAngle) < 1.0f) {
+            limbSwingAngle = 0.0f;
+            walkBounce = 0.0f;
         }
     }
 }
@@ -313,6 +402,11 @@ void Player::move(float d, float r) {
     float rad = rotation * PI / 180.0;
     position.x += d * sin(rad);
     position.z += d * cos(rad);
+    
+    // Trigger walking animation if moving forward/backward
+    if (fabs(d) > 0.01f) {
+        isWalking = true;
+    }
 }
 
 void Player::moveWithCollisionCheck(float d, float r, Game* game) {
@@ -327,6 +421,7 @@ void Player::moveWithCollisionCheck(float d, float r, Game* game) {
     if (!game->checkCollisionAtPosition(nextPos)) {
         // Safe to move
         move(d, r);
+        // Walking animation is triggered in move()
     } else {
         // Can't move - trigger bump animation
         rotation += r; // Still allow rotation

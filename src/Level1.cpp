@@ -292,7 +292,6 @@ void Level1::load()
     // Open Kitchen - Visual only (no collision)
     addObject("kitchen", Vector3(-35, 0, -10), Vector3(0, 270, 0), Vector3(5, 5, 5), false, false, 0.0f);
 
-    // DEBUG: Kitchen collision boxes - adjust these positions manually
     // Box 1 (RED wireframe) - Kitchen counter area
     addObjectWithBox("kitchen_collision_1", Vector3(-47, 0, -11), Vector3(0, 90, 0), Vector3(1, 1, 1), false, false, Vector3(5.0f, 14.0f, 36.0f));
     // Box 2 (BLUE wireframe) - Kitchen cabinet area  

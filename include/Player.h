@@ -35,6 +35,11 @@ public:
     Vector3 mountStartPos;
     Vector3 dismountTargetPos;
 
+    // Walking animation variables
+    bool isWalking;
+    float walkAnimTime;      // Time accumulator for walk cycle
+    float limbSwingAngle;    // Current swing angle for arms/legs
+    float walkBounce;        // Vertical bounce for cartoon running
     
     Player();
     void loadModel(char* path);
