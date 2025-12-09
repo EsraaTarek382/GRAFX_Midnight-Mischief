@@ -373,7 +373,6 @@ void Game::checkCollisions() {
                 hasKey = true;
                 player.hasKey = true; // Update player visual state
                 if (currentLevel) currentLevel->isDoorOpen = true; // Notify level
-                score += 50;
                 std::cout << "Key Collected! Go to the door!" << std::endl;
                 PlaySound(TEXT("assets/sounds/collect.wav"), NULL, SND_FILENAME | SND_ASYNC);
                 continue;
@@ -501,6 +500,7 @@ void Game::switchLevel() {
 void Game::renderScore() {
     glDisable(GL_LIGHTING);
     glDisable(GL_TEXTURE_2D);
+    glDisable(GL_DEPTH_TEST);
     
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
@@ -511,8 +511,68 @@ void Game::renderScore() {
     glPushMatrix();
     glLoadIdentity();
     
-    glColor3f(1.0f, 1.0f, 1.0f);
-    glRasterPos2i(10, height - 20);
+    // Draw score icon (trophy icon to represent score/achievement)
+    float iconX = 10.0f;
+    float iconY = height - 20.0f;
+    float iconSize = 12.0f;
+    
+    // Draw icon background circle (matching collectibles style)
+    glColor3f(0.3f, 0.3f, 0.3f);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2f(iconX + iconSize, iconY);
+    for (int i = 0; i <= 12; i++) {
+        float angle = i * 2.0f * 3.14159f / 12.0f;
+        glVertex2f(iconX + iconSize + cos(angle) * iconSize, iconY + sin(angle) * iconSize);
+    }
+    glEnd();
+    
+    // Draw trophy icon
+    glColor3f(1.0f, 0.85f, 0.0f); // Gold color for trophy
+    
+    // Trophy cup (trapezoid shape)
+    glBegin(GL_QUADS);
+    glVertex2f(iconX + iconSize - 5, iconY + 3);
+    glVertex2f(iconX + iconSize + 5, iconY + 3);
+    glVertex2f(iconX + iconSize + 7, iconY + 9);
+    glVertex2f(iconX + iconSize - 7, iconY + 9);
+    glEnd();
+    
+    // Trophy handles (left)
+    glLineWidth(2.5f);
+    glBegin(GL_LINE_STRIP);
+    glVertex2f(iconX + iconSize - 7, iconY + 7);
+    glVertex2f(iconX + iconSize - 9, iconY + 6);
+    glVertex2f(iconX + iconSize - 9, iconY + 4);
+    glVertex2f(iconX + iconSize - 7, iconY + 3);
+    glEnd();
+    
+    // Trophy handles (right)
+    glBegin(GL_LINE_STRIP);
+    glVertex2f(iconX + iconSize + 7, iconY + 7);
+    glVertex2f(iconX + iconSize + 9, iconY + 6);
+    glVertex2f(iconX + iconSize + 9, iconY + 4);
+    glVertex2f(iconX + iconSize + 7, iconY + 3);
+    glEnd();
+    
+    // Trophy stem
+    glBegin(GL_QUADS);
+    glVertex2f(iconX + iconSize - 2, iconY - 2);
+    glVertex2f(iconX + iconSize + 2, iconY - 2);
+    glVertex2f(iconX + iconSize + 2, iconY + 3);
+    glVertex2f(iconX + iconSize - 2, iconY + 3);
+    glEnd();
+    
+    // Trophy base
+    glBegin(GL_QUADS);
+    glVertex2f(iconX + iconSize - 5, iconY - 5);
+    glVertex2f(iconX + iconSize + 5, iconY - 5);
+    glVertex2f(iconX + iconSize + 4, iconY - 2);
+    glVertex2f(iconX + iconSize - 4, iconY - 2);
+    glEnd();
+    
+    // Draw score text
+    glColor3f(1.0f, 0.9f, 0.2f); // Gold/yellow to match trophy
+    glRasterPos2i(35, (int)(iconY - 5));
     
     std::string scoreStr = "Score: " + std::to_string(score);
     for (char c : scoreStr) {
@@ -524,6 +584,7 @@ void Game::renderScore() {
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
     
+    glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 }
 

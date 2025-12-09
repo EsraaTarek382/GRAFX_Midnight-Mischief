@@ -232,12 +232,12 @@ void Level2::load() {
     addObject("carpet", Vector3(0, 0.1, 0), Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.2), false, false, 0.0f);
 
     // Add Collectibles (5 Gears - Small)
-    addObject("gear", Vector3(5, 1, 5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
-    addObject("gear", Vector3(-2, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
-    addObject("gear", Vector3(10, 1, 10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(25, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+   // addObject("gear", Vector3(-2, 1, -5), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    addObject("gear", Vector3(20, 1, 10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(-10, 1, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     addObject("gear", Vector3(0, 1, 15), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
-     addObject("gear", Vector3(-10, 3, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
+    // addObject("gear", Vector3(-10, 3, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
       addObject("gear", Vector3(-10, 5, -10), Vector3(0, 0, 0), Vector3(0.00012, 0.00012, 0.00012), true, false, 1.0f);
     
     // Add Target (Toy Box)
