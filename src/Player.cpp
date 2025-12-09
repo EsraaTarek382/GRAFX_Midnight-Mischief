@@ -220,6 +220,9 @@ void Player::draw() {
         glColor3f(1.0f, 1.0f, 1.0f);
         keyModel.Draw();
         glPopMatrix();
+        
+        // Re-enable player texture after drawing key to prevent texture bleeding
+        playerTex.Use();
     }
 
     // --- Animated Legs ---
@@ -418,7 +421,8 @@ void Player::moveWithCollisionCheck(float d, float r, Game* game) {
     
     // Check if moving would cause a collision
     Vector3 collisionNormal;
-    if (!game->checkCollisionAtPosition(nextPos)) {
+    std::string collidedObjectKey = "";
+    if (!game->checkCollisionAtPosition(nextPos, &collidedObjectKey)) {
         // Safe to move
         move(d, r);
         // Walking animation is triggered in move()
@@ -436,7 +440,10 @@ void Player::moveWithCollisionCheck(float d, float r, Game* game) {
         float moveDirZ = d * cos(moveRad);
         bumpDirection = atan2(moveDirZ, moveDirX);
         
-        PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
+        // Only play collision sound if NOT colliding with trampoline, key, or toybox
+        if (collidedObjectKey != "trampoline" && collidedObjectKey != "key" && collidedObjectKey != "toybox") {
+            PlaySound(TEXT("assets/sounds/bump.wav"), NULL, SND_FILENAME | SND_ASYNC);
+        }
     }
 }
 

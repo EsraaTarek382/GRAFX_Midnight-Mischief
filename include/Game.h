@@ -23,6 +23,7 @@ public:
 
     // Animation variables
     bool isWinningAnimation;
+    bool isLosingAnimation;
     float animationTime;
     Vector3 animationStartPos;
     float animationStartRot;
@@ -49,7 +50,7 @@ public:
     void renderTimer();
     void renderCollectibles(); // Render collectible counter with icon
     void switchLevel();
-    bool checkCollisionAtPosition(const Vector3& pos); // Check if position collides with obstacles
+    bool checkCollisionAtPosition(const Vector3& pos, std::string* collidedObjectKey = nullptr); // Check if position collides with obstacles
     
     // Collectible tracking
     int getCollectedCount();

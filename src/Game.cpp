@@ -13,13 +13,14 @@ Game::Game() {
     score = 0;
     currentLevel = new Level1(); // Start with Level 1
     lightAngle = 0.0f;
-    timeLeft = 100000.0f; // 60 seconds for level 1
+    timeLeft = 100.0f; // 100 seconds for the entire game
     gameOver = false;
     hasKey = false;
     firstMouse = true;
     lastMouseX = 0;
     lastMouseY = 0;
     isWinningAnimation = false;
+    isLosingAnimation = false;
     animationTime = 0.0f;
     isTransitioning = false;
     transitionTime = 0.0f;
@@ -196,7 +197,9 @@ void Game::render() {
     }
 
     // Draw Player
-    if (camera.mode == THIRD_PERSON) {
+    // Always draw player when game is over (win state) so it's visible in top view
+    // Otherwise only draw in third person mode
+    if (camera.mode == THIRD_PERSON || (gameOver && timeLeft > 0)) {
         player.draw();
     }
 
@@ -226,7 +229,7 @@ void Game::update() {
             player.position = Vector3(0, 0, 20);
             player.rotation = 180.0f;
             player.pitch = 0.0f;
-            timeLeft = 100000.0f;
+            // timeLeft continues from Level 1 - no reset
             hasKey = false;
             player.hasKey = false;
             hasTrampoline = false; // Reset to search for trampoline in new level
@@ -243,7 +246,27 @@ void Game::update() {
     }
 
     if (gameOver) {
-        glutPostRedisplay(); // Keep rendering for the win screen
+        // Update losing animation if active
+        if (isLosingAnimation) {
+            animationTime += 0.016f;
+            float duration = 1.5f; // 1.5 seconds to collapse
+            float t = animationTime / duration;
+            if (t > 1.0f) t = 1.0f;
+
+            // Smooth easing function
+            float easeT = t * t * (3.0f - 2.0f * t);
+
+            // Tilt the robot forward (collapsing)
+            player.pitch = easeT * 90.0f; // Tilt forward 90 degrees
+            
+            // Keep player on the ground - stay at current Y position (no sinking)
+            // player.position.y remains unchanged - robot collapses on ground
+            
+            // Slight stumble rotation
+            player.rotation = animationStartRot + sin(t * 3.14159f) * 15.0f;
+        }
+        
+        glutPostRedisplay(); // Keep rendering for the game over screen
         return;
     }
 
@@ -318,6 +341,11 @@ void Game::update() {
             PlaySound(TEXT("assets/sounds/lose.wav"), NULL, SND_FILENAME | SND_ASYNC);
             // Stop Background Music
             mciSendString(TEXT("stop bgm"), NULL, 0, NULL);
+            // Start losing animation
+            isLosingAnimation = true;
+            animationTime = 0.0f;
+            animationStartPos = player.position;
+            animationStartRot = player.rotation;
         }
         timeLeft = 0;
         gameOver = true;
@@ -402,7 +430,7 @@ void Game::checkCollisions() {
 }
         
 // (can I move here?) 
-bool Game::checkCollisionAtPosition(const Vector3& pos) {
+bool Game::checkCollisionAtPosition(const Vector3& pos, std::string* collidedObjectKey) {
     if (!currentLevel) return false;
     
     const float playerRadius = 1.0f; // Player's collision radius
@@ -424,6 +452,10 @@ bool Game::checkCollisionAtPosition(const Vector3& pos) {
             float dist = sqrt(dx*dx + dz*dz);
             
             if (dist < (playerRadius + obj.radius)) {
+                // Set the collided object key if parameter provided
+                if (collidedObjectKey) {
+                    *collidedObjectKey = obj.modelKey;
+                }
                 return true; // Collision detected
             }
         } 
@@ -452,6 +484,10 @@ bool Game::checkCollisionAtPosition(const Vector3& pos) {
             
             // Check if distance is less than player radius
             if (distSquared < (playerRadius * playerRadius)) {
+                // Set the collided object key if parameter provided
+                if (collidedObjectKey) {
+                    *collidedObjectKey = obj.modelKey;
+                }
                 return true; // Collision detected
             }
         }
@@ -602,7 +638,7 @@ void Game::renderTimer() {
     glLoadIdentity();
 
     if (timeLeft < 10.0f) glColor3f(1.0f, 0.0f, 0.0f); // Red if low time
-    else glColor3f(1.0f, 1.0f, 1.0f);
+    else glColor3f(0.0f, 0.0f, 0.0f); // Black for visibility on white walls
 
     glRasterPos2i(width - 100, height - 20);
 
