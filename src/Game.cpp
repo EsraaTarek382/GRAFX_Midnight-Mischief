@@ -26,7 +26,7 @@ Game::Game() {
     transitionTime = 0.0f;
     transitionDuration = 2.0f;
     hasTrampoline = false;
-    trampolinePosition = Vector3(0, 0, 0);
+    trampolinePosition = Vector3(0, 0, 0);    
 }
 
 void Game::init() {
@@ -423,6 +423,8 @@ void Game::checkCollisions() {
                     animationStartPos = player.position;
                     animationStartRot = player.rotation;
                     std::cout << "Target Reached! Starting Animation..." << std::endl;
+                    PlaySound(TEXT("assets/sounds/wee.wav"), NULL, SND_FILENAME | SND_ASYNC);
+
                 }
             }
         }
@@ -521,8 +523,7 @@ void Game::switchLevel() {
         isTransitioning = true;
         transitionTime = 0.0f;
     } else {
-        std::cout << "Game Over! You Win!" << std::endl;
-        
+        std::cout << "Game Over! You Win!" << std::endl;             
         // Game Win Sound
         PlaySound(TEXT("assets/sounds/win.wav"), NULL, SND_FILENAME | SND_ASYNC);
         // Stop Background Music
